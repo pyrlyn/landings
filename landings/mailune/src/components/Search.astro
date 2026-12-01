@@ -1,0 +1,12 @@
+---
+// Header search; behaviour in the site script. Algolia only with a search-only key.
+import { algoliaEnabled, CFG } from "../lib/config";
+const algolia = algoliaEnabled(CFG);
+---
+<div class="search" data-open="false" data-search="" data-app-id={algolia ? CFG.algoliaAppId : undefined} data-search-key={algolia ? CFG.algoliaSearchKey : undefined} data-index={algolia ? CFG.algoliaIndex : undefined}>
+<button class="search__btn" type="button" aria-label="Search" aria-expanded="false" aria-controls="search-input" title="Search (/ or ⌘K)"><Fragment set:html={`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>`} /></button>
+<input type="search" class="search__input" id="search-input" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" aria-label="Search tools and docs" autocomplete="off" placeholder="Search tools and docs" tabindex="-1" value="">
+<kbd class="search__kbd">Esc</kbd>
+<button class="search__cancel" type="button" tabindex="-1" aria-label="Close search">Cancel</button>
+<div class="search__panel" id="search-results" role="listbox" aria-label="Search results" hidden="" data-visible="false"></div>
+</div>

@@ -1,4 +1,4 @@
-# Static image for the Kotlin/JS landing (pyrlyn/landing), served by the existing Compose stack
+# Static image for the Astro landing (pyrlyn/landing), served by the existing Compose stack
 # (/opt/sites/web/web, service `landing`). Build context = landings/pyrlyn/build/site:
 #   docker build --platform linux/amd64 -f landings/pyrlyn/docker/static/Dockerfile \
 #     --build-context conf=landings/pyrlyn/docker/static -t pyrlyn-landing-kotlin:<sha12> \

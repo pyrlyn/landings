@@ -1,0 +1,42 @@
+---
+// Rtok: the MCP code graph as an SVG. Coordinates are in the 520×330 viewBox.
+const tools = [
+  { id: "symbol", x: 330, y: 50 },
+  { id: "callers", x: 455, y: 120 },
+  { id: "impact", x: 420, y: 280 },
+  { id: "outline", x: 245, y: 280 },
+  { id: "explore", x: 205, y: 90 },
+];
+const hub = { x: 330, y: 172 };
+const agent = { x: 70, y: 172 };
+const HUB_R = 36;
+const NODE_HALF_W = 44;
+const NODE_HALF_H = 17;
+const AGENT_HALF_W = 48;
+const AGENT_HALF_H = 20;
+const AGENT_CURVE = 120;
+const AGENT_LIFT = 40;
+const TEXT_DY = 5;
+const EDGE_DELAY = 0.35;
+const NODE_DELAY = 0.5;
+const STEP_DELAY = 0.12;
+const EPSILON = 1e-9;
+const TENTHS = 10;
+const f = (n: number) => String(Math.round(n * TENTHS) / TENTHS);
+const edge = (t: { x: number; y: number }) => {
+  const dx = t.x - hub.x;
+  const dy = t.y - hub.y;
+  const len = Math.hypot(dx, dy);
+  const k = Math.min(NODE_HALF_W / Math.abs(dx === 0 ? EPSILON : dx), NODE_HALF_H / Math.abs(dy === 0 ? EPSILON : dy));
+  return `M${f(hub.x + (dx / len) * HUB_R)} ${f(hub.y + (dy / len) * HUB_R)} L${f(t.x - dx * k)} ${f(t.y - dy * k)}`;
+};
+let svg = `<svg class="graph__svg" viewBox="0 0 520 330" role="img" aria-label="An agent queries Rtok&#39;s symbol index through five MCP tools: symbol, callers, impact, outline and explore.">`;
+svg += `<defs><radialGradient id="g-hub" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#bff4ff"></stop><stop offset="1" stop-color="#5CE1FF" stop-opacity=".35"></stop></radialGradient></defs>`;
+svg += `<path class="graph__edge graph__edge--agent" pathLength="1" d="M${agent.x + NODE_HALF_W} ${agent.y} C ${agent.x + AGENT_CURVE} ${agent.y - AGENT_LIFT}, ${hub.x - AGENT_CURVE} ${hub.y - AGENT_LIFT}, ${hub.x - HUB_R} ${hub.y}" style="--d:0"></path>`;
+tools.forEach((t, i) => { svg += `<path class="graph__edge" pathLength="1" d="${edge(t)}" style="--d:${f(EDGE_DELAY + i * STEP_DELAY)}"></path>`; });
+svg += `<g class="graph__node graph__node--agent" style="--d:0"><rect x="${agent.x - AGENT_HALF_W}" y="${agent.y - AGENT_HALF_H}" width="${AGENT_HALF_W * 2}" height="${AGENT_HALF_H * 2}" rx="12"></rect><text x="${agent.x}" y="${agent.y + TEXT_DY}">agent</text></g>`;
+svg += `<g class="graph__node graph__node--hub" style="--d:.2"><circle class="graph__base" cx="${hub.x}" cy="${hub.y}" r="${HUB_R}"></circle><circle cx="${hub.x}" cy="${hub.y}" r="${HUB_R}" fill="url(#g-hub)"></circle><text x="${hub.x}" y="${hub.y - 2}">symbol</text><text x="${hub.x}" y="${hub.y + 13}">index</text></g>`;
+tools.forEach((t, i) => { svg += `<g class="graph__node" style="--d:${f(NODE_DELAY + i * STEP_DELAY)}"><rect x="${t.x - NODE_HALF_W}" y="${t.y - NODE_HALF_H}" width="${NODE_HALF_W * 2}" height="${NODE_HALF_H * 2}" rx="${NODE_HALF_H}"></rect><text x="${t.x}" y="${t.y + TEXT_DY}">${t.id}</text></g>`; });
+svg += `</svg>`;
+---
+<figure class="graph glass" data-graph="" aria-labelledby="graph-cap"><p class="flow__title">Code graph over MCP</p><Fragment set:html={svg} /><figcaption class="muted small" id="graph-cap"><code>rtok graph index .</code>{" builds a symbol index that agents query as "}<code>symbol</code>{", "}<code>callers</code>{", "}<code>impact</code>{", "}<code>outline</code>{" and "}<code>explore</code>{" instead of a grep-and-read chain."}</figcaption></figure>

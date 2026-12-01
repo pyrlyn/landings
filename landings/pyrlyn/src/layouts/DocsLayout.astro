@@ -1,0 +1,54 @@
+---
+// Docs shell: sticky docs nav, centred column, optional TOC and prev/next.
+import Base from "./Base.astro";
+import DocsNav from "../components/DocsNav.astro";
+import { abs } from "../lib/config";
+import { accentsFor, type Project } from "../lib/catalog";
+import { DOCS_CSS } from "../lib/css";
+import { docsHref, getProductDocs, type TocEntry } from "../lib/docs";
+import { breadcrumbs, clip, techArticle } from "../lib/seo";
+import { BRAND } from "../lib/site";
+
+interface Props {
+  tool: Project;
+  /** Slug of the current page, null on the docs overview. */
+  current: string | null;
+  title: string;
+  description: string;
+  toc?: TocEntry[];
+  wide?: boolean;
+  headline?: string;
+  section?: string;
+  sourceUrl?: string | null;
+}
+const META_DESCRIPTION_MAX = 160;
+/** The TOC shows from this many H2 sections up. */
+const TOC_MIN_SECTIONS = 3;
+const { tool, current, title, description, toc = [], wide = false, headline, section, sourceUrl = null } = Astro.props;
+const pd = getProductDocs(tool.id);
+const a = accentsFor(tool);
+const order: [string | null, string][] = [[null, "Overview"], ...pd.pages.map((p): [string | null, string] => [p.slug, p.navTitle])];
+const idx = order.findIndex(([slug]) => slug === current);
+const prev = idx > 0 ? order[idx - 1] : null;
+const next = idx >= 0 && idx < order.length - 1 ? order[idx + 1] : null;
+const path = current !== null ? `/${tool.id}/docs/${current}/` : `/${tool.id}/docs/`;
+const pageUrl = abs(path);
+const metaDescription = clip(description, META_DESCRIPTION_MAX);
+const crumbs: [string, string][] = [[BRAND, abs("/")], [tool.title, abs(`/${tool.id}/`)], [`${tool.title} docs`, abs(`/${tool.id}/docs/`)]];
+if (current !== null) crumbs.push([order[idx]?.[1] ?? title, pageUrl]);
+const jsonLd = [techArticle(tool, headline ?? title, metaDescription, pageUrl, sourceUrl, section ?? null), breadcrumbs(crumbs)];
+const h2s = toc.filter((t) => t.depth === 2);
+const showToc = !wide && h2s.length >= TOC_MIN_SECTIONS;
+const docsClass = ["docs container", wide ? "docs--wide" : null, showToc ? "docs--toc" : null].filter(Boolean).join(" ");
+const href = (slug: string | null) => docsHref(tool.id, slug ?? undefined);
+---
+<Base path={path} title={title} description={metaDescription} theme={tool.id} accent={a.accent} accent2={a.accent2} accentLight={a.accentLight} ogType="article" imageAlt={`${tool.title} — ${tool.tagline}`} jsonLd={jsonLd} extraCss={DOCS_CSS}>
+<DocsNav pd={pd} title={tool.title} current={current} />
+<div class={docsClass}>
+<div class="docs__main">
+<slot />
+<nav class="pager" aria-label="Previous and next page">{prev ? <a href={href(prev[0])} class="pager__link glass shine" rel="prev"><small>← Previous</small><strong>{prev[1]}</strong></a> : <span></span>}{next && <a href={href(next[0])} class="pager__link pager__link--next glass shine" rel="next"><small>Next →</small><strong>{next[1]}</strong></a>}</nav>
+</div>
+{showToc && <aside class="toc" aria-labelledby="toc-title" data-toc=""><p class="toc__title" id="toc-title">On this page</p><ul role="list">{h2s.map((t) => <li><a href={`#${t.id}`} data-toc-link="">{t.text}</a></li>)}</ul></aside>}
+</div>
+</Base>

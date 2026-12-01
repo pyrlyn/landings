@@ -1,0 +1,156 @@
+---
+// The site shell: head (SEO, theme, font, analytics, inline CSS), header, main, footer.
+import Icon from "../components/Icon.astro";
+import PyrlynLogo from "../components/PyrlynLogo.astro";
+import ProductsMenu from "../components/ProductsMenu.astro";
+import Search from "../components/Search.astro";
+import { abs, url } from "../lib/config";
+import { byId, getTools } from "../lib/catalog";
+import { SITE_CSS } from "../lib/css";
+import { analyticsEnabled, analyticsScript, CHEVRON_UP, FONT_FACE_CSS, FONT_URL, INTRO_SCRIPT, themeScript } from "../lib/head-scripts";
+import { graph, orgId, organization, type JsonLd } from "../lib/seo";
+import { BRAND, themeFor } from "../lib/site";
+
+interface Props {
+  /** Site path of the page, e.g. "/" or "/rtok/docs/". */
+  path: string;
+  title: string;
+  description: string;
+  theme: string;
+  accent?: string;
+  accent2?: string;
+  accentLight?: string;
+  /** Open Graph type: "website" (default) or "article" for docs pages. */
+  ogType?: string;
+  /** Alt text for the share card, when the card's text is known. */
+  imageAlt?: string;
+  /** schema.org nodes for this page, emitted as one JSON-LD graph. */
+  jsonLd?: JsonLd[];
+  /** Keep the page out of search results and skip the canonical link (error pages). */
+  noindex?: boolean;
+  analytics?: boolean;
+  /** Error pages: no site header or footer. */
+  bare?: boolean;
+  /** Extra page CSS (docs.css, page styles). */
+  extraCss?: string;
+}
+
+const OG_IMAGE_WIDTH = "1200";
+const OG_IMAGE_HEIGHT = "630";
+const FAVICON_SIZES = [16, 32, 64];
+const MESH_BLOBS = [1, 2, 3, 4, 5];
+
+const { path, title, description, theme: themeKey, ogType = "website", imageAlt, jsonLd = [], noindex = false, analytics = true, bare = false, extraCss = "" } = Astro.props;
+const theme = themeFor(themeKey);
+const accent = Astro.props.accent ?? theme.accent;
+const accent2 = Astro.props.accent2 ?? theme.accent2;
+const accentLight = Astro.props.accentLight ?? theme.accentLight;
+const vars = `--accent:${accent};--accent-dark:${accent};--accent-2:${accent2};--accent-light:${accentLight};--bg:${theme.bg}`;
+const og = abs(`/images/${theme.images}/og.jpg`);
+const tools = await getTools();
+const current = byId(tools, themeKey);
+const ghHref = current?.repo ?? "https://github.com/pyrlyn";
+const ghLabel = `${current?.title ?? "Pyrlyn"} on GitHub`;
+const inDocs = /\/docs(\/|$)/.test(path);
+const canonical = abs(`${path.replace(/\/+$/, "")}/`);
+const hasOrg = jsonLd.some((n) => n["@id"] === orgId());
+const nodes = noindex || hasOrg ? jsonLd : [organization(), ...jsonLd];
+const navClass = current ? "nav tw:max-[459px]:px-2! nav--auto" : "nav tw:max-[459px]:px-2!";
+---
+<!DOCTYPE html>
+<html lang="en" style={vars} data-theme={themeKey} class={inDocs ? "is-still" : undefined}>
+<head>
+<meta charset="utf-8">
+{!inDocs && <script is:inline set:html={INTRO_SCRIPT} />}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large"}>
+{!noindex && <link rel="canonical" href={canonical}>}
+<meta property="og:type" content={ogType}>
+<meta property="og:site_name" content={BRAND}>
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+{!noindex && <meta property="og:url" content={canonical}>}
+<meta property="og:image" content={og}>
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content={OG_IMAGE_WIDTH}>
+<meta property="og:image:height" content={OG_IMAGE_HEIGHT}>
+{imageAlt && <meta property="og:image:alt" content={imageAlt}>}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={og}>
+{imageAlt && <meta name="twitter:image:alt" content={imageAlt}>}
+{nodes.length > 0 && <script is:inline type="application/ld+json" set:html={graph(nodes)} />}
+<script is:inline set:html={themeScript(theme.bg)} />
+<meta name="color-scheme" content="dark light" id="meta-color-scheme">
+<meta name="theme-color" content={theme.bg} id="meta-theme-color">
+<link href={url("/pyrlyn/pyrlyn-favicon.svg")} rel="icon" type="image/svg+xml">
+{FAVICON_SIZES.map((s) => <link href={url(`/pyrlyn/pyrlyn-favicon-${s}.png`)} rel="icon" type="image/png" sizes={`${s}x${s}`}>)}
+<link href={url("/pyrlyn/pyrlyn-apple-touch-icon.png")} rel="apple-touch-icon">
+<link href={url("/sitemap-index.xml")} rel="sitemap" type="application/xml">
+<link href="https://cdn.fontshare.com" rel="preconnect" crossorigin="">
+<link href={FONT_URL} rel="preload" type="font/woff2" as="font" crossorigin="">
+<style is:inline set:html={FONT_FACE_CSS} />
+{analytics && analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}
+<style is:inline set:html={SITE_CSS + extraCss} />
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="mesh" aria-hidden="true">{MESH_BLOBS.map((k) => <span class={`mesh__blob mesh__blob--${k}`}></span>)}<span class="mesh__grid"></span><span class="mesh__grain"></span></div>
+{!bare && (
+<header class={navClass} data-nav-auto={current ? "" : undefined}>
+{current && (
+<div class="nav__peek" data-nav-peek="">
+<div class="nav__peek-pill glass">
+<PyrlynLogo />
+<button class="nav__peek-btn" type="button" aria-label="Show menu" aria-expanded="false" data-nav-pin=""><Fragment set:html={CHEVRON_UP} /></button>
+</div>
+</div>
+)}
+<div class="nav__inner tw:max-[459px]:gap-2! tw:max-[459px]:pl-3! tw:max-[359px]:gap-1!">
+<PyrlynLogo />
+<nav aria-label="Primary">
+<ul class="nav__links">
+<li class="menu"><ProductsMenu tools={tools} currentTitle={current?.title} themeKey={themeKey} /></li>
+<li><a href={url("/#how")}>How it works</a></li>
+<li><a href={url("/#pricing")}>Pricing</a></li>
+<li><a href={url("/#faq")}>FAQ</a></li>
+</ul>
+</nav>
+<div class="nav__actions">
+<Search />
+<button class="theme-toggle" type="button" data-theme-toggle="" aria-label="Switch to light theme"><span class="theme-toggle__sun"><Icon name="sun" size={18} /></span><span class="theme-toggle__moon"><Icon name="moon" size={18} /></span></button>
+<a href={ghHref} class="nav__gh" aria-label={ghLabel} title={ghLabel}><Icon name="github" size={18} /></a>
+<a href={url("/#catalog")} class="btn btn--primary nav__cta tw:max-[459px]:px-4! tw:max-[359px]:px-3!"><span class="nav__cta-icon" aria-hidden="true"><Icon name="app" size={18} /></span><span class="nav__cta-label">Browse tools</span></a>
+{current && <button class="nav__peek-btn nav__unpin" type="button" aria-label="Hide menu" data-nav-pin=""><Fragment set:html={CHEVRON_UP} /></button>}
+</div>
+</div>
+</header>
+)}
+<main class="tw:overflow-x-clip" id="main" tabindex="-1"><slot /></main>
+{!bare && (
+<footer class="footer container">
+<div class="footer__row">
+<PyrlynLogo />
+<nav aria-label="Footer">
+<ul class="footer__links">
+{tools.map((x) => <li><a href={url(`/${x.id}/`)}>{x.title}</a></li>)}
+<li><a href={url("/#pricing")}>Pricing</a></li>
+<li><a href={url("/#faq")}>FAQ</a></li>
+<li><a href="https://github.com/pyrlyn">GitHub</a></li>
+<li><a href={url("/team")}>Team</a></li>
+<li><a href={url("/support")}>Support</a></li>
+</ul>
+</nav>
+</div>
+<p>A storefront for AI developer tools. Every tool has a free open-source edition; Pro features shown on this site are placeholders, and so are Pro prices the backend does not list yet. Product facts come from each tool’s own README, docs and site copy.</p>
+</footer>
+)}
+<p class="sr-only" aria-live="polite" data-copy-live=""></p>
+<div class="toast" aria-hidden="true" data-toast=""><Fragment set:html={`<svg viewBox="0 0 16 16" width="14" height="14"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>`} /><span>Copied</span></div>
+<script src="../scripts/site.ts"></script>
+</body>
+</html>

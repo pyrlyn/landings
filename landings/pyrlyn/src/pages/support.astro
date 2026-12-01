@@ -1,0 +1,19 @@
+---
+// Support: a static form that opens a prefilled GitHub issue in pyrlyn/support.
+import Base from "../layouts/Base.astro";
+import { url } from "../lib/config";
+import supportCss from "../styles/support.css?raw";
+const SUBJECT_MAX = "200";
+const MESSAGE_MAX = "5000";
+const MESSAGE_ROWS = "8";
+---
+<Base path="/support" title="Support | Pyrlyn" description="Get help with Pyrlyn tools: write your message here and it opens a prefilled GitHub issue in the pyrlyn organization." theme="home" extraCss={supportCss.trim()}>
+<section class="section container" aria-labelledby="support-title">
+<div class="prose">
+<h1 id="support-title">Support</h1>
+<p>Questions, bugs or ideas? Write them below. Sending opens a prefilled public issue on GitHub (you need a GitHub account); nothing is stored on this site.</p>
+<form action="https://github.com/pyrlyn/support/issues/new" method="get" class="support-form" target="_blank"><label>Subject<input name="title" required maxlength={SUBJECT_MAX}></label><label>Message<textarea rows={MESSAGE_ROWS} name="body" required maxlength={MESSAGE_MAX}></textarea></label><button class="btn btn--primary" type="submit">Open issue on GitHub</button></form>
+<p>{"Existing requests: "}<a href="https://github.com/pyrlyn/support/issues">pyrlyn/support issues</a>{". For a bug in one tool, you can also open an issue in its own repository, for example "}<a href="https://github.com/pyrlyn/rtok/issues">pyrlyn/rtok</a>{". All repositories: "}<a href="https://github.com/pyrlyn">github.com/pyrlyn</a>{". Common questions: "}<a href={url("/#faq")}>FAQ</a>{"."}</p>
+</div>
+</section>
+</Base>

@@ -1,0 +1,28 @@
+---
+// Products menu: a native <details> disclosure (works without JS); the site script adds Esc / outside-click close.
+import ProLabel from "./ProLabel.astro";
+import { url } from "../lib/config";
+import { groupByCategory, versionLabel, type Project } from "../lib/catalog";
+import { CHEVRON_DOWN } from "../lib/head-scripts";
+import { PRO_PRICE_NOTE } from "../lib/site";
+interface Props { tools: Project[]; currentTitle?: string; themeKey: string }
+const { tools, currentTitle, themeKey } = Astro.props;
+const MARK_LETTERS = 2;
+---
+<details class="menu__details" data-menu="">
+<summary class="menu__trigger tw:max-[459px]:px-2! tw:max-[359px]:px-1!" aria-current={currentTitle ? "page" : undefined}>Products{currentTitle && <span class="menu__current">{`· ${currentTitle}`}</span>}<Fragment set:html={CHEVRON_DOWN} /></summary>
+<div class="menu__panel glass glass--thick">
+<p class="menu__label">{`All products · ${tools.length}`}</p>
+{groupByCategory(tools).map((g) => (
+<section class="menu__group" aria-label={g.category.label}>
+<p class="menu__cat">{g.category.label}<span>{g.tools.length}</span></p>
+<ul class="menu__grid">
+{g.tools.map((x) => (
+<li><a href={url(`/${x.id}/`)} class="menu__item shine" style={`--card-accent:${x.accent}`} aria-current={x.id === themeKey ? "page" : undefined}><span class="menu__mark" aria-hidden="true">{x.rawTitle.slice(0, MARK_LETTERS)}</span><span class="menu__text"><strong>{`${x.title} `}<span class="menu__ver">{versionLabel(x)}</span></strong><small>{x.tagline}</small></span><span class="menu__price"><ProLabel tool={x} /></span></a></li>
+))}
+</ul>
+</section>
+))}
+<p class="menu__foot"><a href={url("/#catalog")}>Browse the catalog →</a><span>{PRO_PRICE_NOTE}</span></p>
+</div>
+</details>

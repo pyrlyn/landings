@@ -1,0 +1,165 @@
+---
+// Marketplace home.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Picture from "../components/Picture.astro";
+import Terminal from "../components/Terminal.astro";
+import RingCarousel, { type Hotspot } from "../components/RingCarousel.astro";
+import ProWishlist from "../components/ProWishlist.astro";
+import { abs, url } from "../lib/config";
+import { cardInstall, categoryFor, featuredTool, getTools, groupByCategory, hasPro, proFor, versionLabel } from "../lib/catalog";
+import { demoFromUsage, SHOWCASE } from "../lib/data";
+import { parseFeatures, parseUsage, splitSections } from "../lib/sections";
+
+import { appId, organization, website } from "../lib/seo";
+import { BRAND, FREE_HIGHLIGHTS, LICENSE, PRO_PRICE_NOTE, themeFor } from "../lib/site";
+
+const FEATURED_FEATURES = 3;
+const tools = await getTools();
+const groups = groupByCategory(tools);
+const featured = featuredTool(tools);
+const fSections = splitSections(featured.body);
+const firstSentence = (html: string) => html.match(/^(.*?[.!?])(\s|$)/)?.[1] ?? html;
+const fFeatures = parseFeatures(fSections["features"]).slice(0, FEATURED_FEATURES).map((f) => ({ ...f, html: firstSentence(f.html) }));
+const fDemo = SHOWCASE.demos[featured.id] ?? demoFromUsage(featured.rawTitle, parseUsage(fSections["usage examples"] ?? fSections["usage"]).map((u) => u.code), featured.title);
+const priceValue = (p: string) => { const n = Number.parseFloat(p.replace(/[^\d.]/g, "")); return Number.isNaN(n) ? Number.POSITIVE_INFINITY : n; };
+const minPro = tools.filter(hasPro).map((t) => proFor(t).price).sort((a, b) => priceValue(a) - priceValue(b))[0];
+const homeTitle = `${BRAND}: local AI developer tools for agentic coding`;
+const homeDescription = "Pyrlyn builds local-first developer tools for agentic coding: Rtok, Ketch and Mailune.";
+const jsonLd = [
+  organization(),
+  website(homeDescription),
+  {
+    "@type": "ItemList",
+    name: "Catalog",
+    url: abs("/#catalog"),
+    itemListElement: tools.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: abs(`/${p.id}/`), item: { "@id": appId(p.id) } })),
+  },
+];
+const glyph: Record<string, string> = { rtok: "Δ", cox: "◎", ketch: "↓", runa: "ᛉ", mailune: "✉", weft: "⋕", swarfr: "@", aulo: "∿", scull: "▌", kerf: "⌿", stator: "⟨⟩", bindsmith: "⚒" };
+const hotspots: Hotspot[] = [
+  { x: 80, y: 58, tool: "rtok", label: "Rtok · code graph", accent: themeFor("rtok").accent, href: "/rtok/", text: "Code graph over MCP: agents query symbol, callers, impact, outline and explore instead of grep-and-read." },
+  { x: 35, y: 64, tool: "ketch", label: "Ketch · verified installs", accent: themeFor("ketch").accent, href: "/ketch/", text: "Installs from any repo that ships releases and checks the published SHA-256 sums against what landed on disk." },
+  { x: 60, y: 34, tool: "mailune", label: "Mailune · private AI mail", accent: themeFor("mailune").accent, href: "/mailune/", text: "Local-first mail with on-device AI for macOS, iOS, Windows, Linux, Android and the web." },
+];
+const why = [
+  { icon: "box", title: "One binary each", body: "Written in Rust and shipped as a single native binary for macOS and Linux; ketch runs on Windows too." },
+  { icon: "tree", title: "Local first", body: "Ledgers, archives and installs live on your machine; export telemetry only if you choose." },
+  { icon: "chart", title: "Measured and verified", body: "Rtok records every saving; Ketch checks every checksum; Mailune keeps mail and AI on your device." },
+  { icon: "lock", title: "Open licensing", body: `${LICENSE.short}; Weft is Apache-2.0.` },
+];
+---
+<Base path="/" title={homeTitle} description={homeDescription} theme="home" imageAlt={homeTitle} jsonLd={jsonLd}>
+<section class="hero container" aria-labelledby="hero-title" data-audience="oss">
+<div class="hero__copy">
+<div class="section-flag"><p class="pill"><span class="pill__dot" aria-hidden="true"></span>{` Marketplace · ${tools.length} tools · all open source`}</p></div>
+<h1 class="display" id="hero-title">Tools for agentic coding.<br><span class="gradient-text">Free to start.</span></h1>
+<p class="lead">A curated catalog of AI developer tools — each one a fast, local binary with a free open-source edition. Add Pro to the tools your team relies on.</p>
+<div class="hero__ctas"><a href={url("/#catalog")} class="btn btn--primary btn--lg">{"Browse the catalog "}<Icon name="arrow" size={18} /></a><a href={url("/#pricing")} class="btn btn--glass btn--lg">How pricing works</a></div>
+<ul class="hero__note"><li><Icon name="check" size={16} />{` Free editions · ${LICENSE.short}`}</li><li><Icon name="check" size={16} />{" Pro per tool "}<span class="badge badge--placeholder">Placeholder</span></li></ul>
+</div>
+<div class="stage stage--ring" data-stage="">
+<div class="stage__tilt">
+<div class="stage__art layer" data-depth="10"><Picture dir="home" name="hero" widths={[1200, 2400]} sizes="(min-width: 1024px) 60vw, 100vw" w={2400} h={1600} eager /></div>
+<div class="stage__ring layer" data-depth="0"><RingCarousel tools={tools} hotspots={hotspots} /></div>
+<div class="layer pos-a" data-depth="34">
+<div class="chip glass glass--thick toggle-chip float">
+<span class="toggle-chip__label" id="aud-label">Pricing model</span>
+<div class="segmented" role="group" aria-labelledby="aud-label" data-audience-toggle=""><button type="button" data-set-audience="oss" aria-pressed="true">Free</button><button type="button" data-set-audience="pro" aria-pressed="false">Pro</button></div>
+<div class="toggle-chip__body" aria-live="polite"><span class="for-oss"><strong>$0 · every tool</strong>open-source editions</span><span class="for-pro"><strong>{`from ${minPro}*`}</strong>per tool · placeholder pricing</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section container" id="featured" aria-labelledby="feat-title">
+<div class="featured glass glass--thick" style={`--card-accent:${featured.accent};--accent:${featured.accent}`}>
+<div class="featured__copy">
+<div class="section-flag"><p class="eyebrow">Featured tool</p><span class="badge badge--version">{versionLabel(featured)}</span></div>
+<h2 class="featured__title" id="feat-title">{featured.title}<span>.</span></h2>
+<p class="lead">{featured.tagline}</p>
+<ul class="featured__list">{fFeatures.map((f) => <li><Icon name="check" size={16} /><span><strong>{`${f.name}.`}</strong>{" "}<span set:html={f.html} /></span></li>)}</ul>
+<div class="hero__ctas"><a href={url(`/${featured.id}/`)} class="btn btn--primary btn--lg">{`Explore ${featured.title} `}<Icon name="arrow" size={18} /></a><a href={featured.repo} class="btn btn--glass btn--lg"><Icon name="github" size={18} />{" Source"}</a></div>
+</div>
+<div class="featured__demo"><Picture dir={featured.id} name="prop" widths={[400, 800]} sizes="320px" w={800} h={800} cls="featured__prop" /><Terminal demo={fDemo} id="featured-term" /></div>
+</div>
+</section>
+
+<section class="section container" id="catalog" aria-labelledby="cat-title">
+<header class="section__head"><p class="eyebrow">Catalog</p><h2 class="h2" id="cat-title">Every tool, free to start.</h2><p class="lead">Each tool is a standalone binary with its own page, demo and install command.</p></header>
+<nav class="cat-chips" aria-label="Product categories">{groups.map((g) => <a href={`#cat-${g.category.id}`} class="cat-chip">{g.category.label}<span>{g.tools.length}</span></a>)}</nav>
+{groups.map((g) => (
+<div class="cat-group" id={`cat-${g.category.id}`} aria-labelledby={`cat-h-${g.category.id}`}>
+<header class="cat-group__head"><h3 class="cat-group__title" id={`cat-h-${g.category.id}`}>{g.category.label}</h3><p>{g.category.description}</p></header>
+<ul class="grid grid--3" role="list">
+{g.tools.map((p) => (
+<li class="card glass shine card--lift oss-card" style={`--card-accent:${p.accent}`}>
+<span class="oss-card__mesh" aria-hidden="true"></span>
+<Picture dir={p.id} name="hero" widths={[800, 1200]} sizes="300px" w={2400} h={1600} cls="oss-card__preview" />
+<div class="oss-card__top"><span class="icon" aria-hidden="true">{glyph[p.id] ?? p.rawTitle.slice(0, 1)}</span><span class="badge badge--version" style={`--accent:${p.accent}`}>{versionLabel(p)}</span></div>
+<h3 class="oss-card__title">{p.title}<span>.</span></h3>
+<p>{p.tagline}</p>
+<pre class="code" role="group" aria-label={`Install ${p.title}`}><code><span class="tok-p" aria-hidden="true">$ </span>{cardInstall(p)}</code></pre>
+<p class="price-chips">{hasPro(p) ? <Fragment><span class="price-chip">Free · OSS</span><span class="price-chip price-chip--pro">{"Pro "}<span data-pro-price={p.id}>{proFor(p).price}</span>{"*"}</span></Fragment> : <span class="price-chip">Free</span>}</p>
+<a href={url(`/${p.id}/`)} class="oss-card__link">{`Explore ${p.title} `}<Icon name="arrow" size={16} /></a>
+</li>
+))}
+</ul>
+</div>
+))}
+<ul class="grid grid--3" role="list"><li class="card soon-card" aria-label="More tools coming"><span class="icon" aria-hidden="true"><Icon name="sparkle" /></span><h3 class="h3">More tools coming</h3><p>New tools join the catalog by adding one Markdown file — see the content contract.</p></li></ul>
+<p class="footnote">{PRO_PRICE_NOTE}</p>
+</section>
+
+<section class="section container" id="how" aria-labelledby="how-title">
+<header class="section__head"><p class="eyebrow">How it works</p><h2 class="h2" id="how-title">Pick. Install. Grow.</h2></header>
+<ol class="steps">
+<li class="card glass step"><span class="step__n" aria-hidden="true">01</span><h3 class="h3">Pick a tool</h3><p>Browse the catalog; every product page shows a live terminal demo and the exact install command.</p></li>
+<li class="card glass step"><span class="step__n" aria-hidden="true">02</span><h3 class="h3">Install the free edition</h3><p>One command — installer script, Ketch, Homebrew or your package manager. The open-source edition is the full tool.</p></li>
+<li class="card glass step"><span class="step__n" aria-hidden="true">03</span><h3 class="h3">Add Pro per tool</h3><p>{"Only for the tools your team relies on, on top of the same binary. "}<span class="badge badge--placeholder">Placeholder</span></p></li>
+</ol>
+</section>
+
+<section class="section container" aria-labelledby="why-title">
+<header class="section__head"><p class="eyebrow">Why these tools</p><h2 class="h2" id="why-title">Small, local, accountable.</h2></header>
+<ul class="grid grid--4" role="list">{why.map((c) => <li class="card glass shine"><span class="icon" aria-hidden="true"><Icon name={c.icon} /></span><h3 class="h3">{c.title}</h3><p>{c.body}</p></li>)}</ul>
+</section>
+
+<section class="section container" id="pricing" aria-labelledby="pricing-title">
+<header class="section__head section__head--center">
+<div class="section-flag"><p class="eyebrow">Pricing</p><span class="badge badge--placeholder">Pro is a placeholder</span></div>
+<h2 class="h2" id="pricing-title">Free forever. Pro, per tool.</h2>
+<p class="lead">Every tool has a free open-source edition. Pro tiers below are illustrative placeholders for this MVP.</p>
+</header>
+<div class="grid grid--3">
+{tools.map((p) => (
+<article class="card glass price-card" style={`--card-accent:${p.accent}`} aria-labelledby={`pr-${p.id}`}>
+<h3 class="oss-card__title" id={`pr-${p.id}`}>{p.title}<span>.</span></h3>
+<p class="cat-tag">{categoryFor(p).label}</p>
+<div class="price-tier"><div class="tier__head"><strong>Free · OSS</strong><span class="price__num price__num--sm">{hasPro(p) ? "$0" : "Free"}</span></div><ul class="checklist">{(FREE_HIGHLIGHTS[p.id] ?? ["The full open-source tool"]).map((f) => <li><Icon name="check" size={16} />{` ${f}`}</li>)}</ul><a href={url(`/${p.id}/#install`)} class="btn btn--glass btn--block">Install free</a></div>
+{hasPro(p) && <div class="price-tier price-tier--pro"><div class="tier__head"><strong>{"Pro "}<span class="badge badge--placeholder">Placeholder</span></strong><span class="price__num price__num--sm"><span data-pro-price={p.id}>{proFor(p).price}</span>{"*"}</span></div><ul class="checklist">{proFor(p).features.map((f) => <li><Icon name="check" size={16} />{` ${f}`}</li>)}</ul><ProWishlist tool={p} describedBy="pricing-note" /></div>}
+</article>
+))}
+</div>
+<p class="footnote" id="pricing-note">{`${PRO_PRICE_NOTE} Placeholder — each product page shows its real plans and wishlist; checkout is not wired up in this MVP.`}</p>
+</section>
+
+<section class="section container container--narrow" id="faq" aria-labelledby="faq-title">
+<header class="section__head"><p class="eyebrow">FAQ</p><h2 class="h2" id="faq-title">Questions, answered.</h2></header>
+<div class="faq">
+<details class="faq__item glass"><summary>What is free, and what would I pay for?</summary><div class="faq__body"><p>Every tool’s open-source edition is free — the full binary, no feature gates. Pro tiers (placeholder) would add team features on top, priced per tool.</p></div></details>
+<details class="faq__item glass"><summary>How are the tools licensed?</summary><div class="faq__body"><p>All tools in the catalog except Weft use the same licensing. You can use each one under any of the following, at your choice (Weft is under the Apache License 2.0):</p><ol class="license">{LICENSE.items.map((l) => <li><span><strong>{l.name}</strong>{` — ${l.text}`}</span></li>)}</ol></div></details>
+<details class="faq__item glass"><summary>What data leaves my machine?</summary><div class="faq__body"><p>The open-source tools run locally and keep their ledgers on disk; Rtok and Cox export telemetry only if you point them at an OTLP endpoint. Pro data handling terms are a placeholder and will be published before any launch.</p></div></details>
+<details class="faq__item glass"><summary>Can I self-host?</summary><div class="faq__body"><p>The free editions are local binaries — there is nothing to host. A self-hosted Pro option is a placeholder in this MVP.</p></div></details>
+<details class="faq__item glass"><summary>How do I upgrade a tool to Pro?</summary><div class="faq__body"><p>Keep your existing install; Pro (placeholder) is designed to connect on top of the same binary, one tool at a time.</p></div></details>
+</div>
+</section>
+
+<section class="container" aria-labelledby="cta-title">
+<div class="cta glass glass--thick">
+<div class="cta__copy"><h2 class="h2" id="cta-title">Find your next tool.</h2><p class="muted">Install one binary in under a minute. No account needed.</p></div>
+<div class="cta__actions"><a href={url("/#catalog")} class="btn btn--primary btn--lg">Browse the catalog</a><a href={url(`/${featured.id}/`)} class="btn btn--glass btn--lg">{`See ${featured.title}`}</a></div>
+</div>
+</section>
+</Base>

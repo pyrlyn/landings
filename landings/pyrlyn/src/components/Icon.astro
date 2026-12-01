@@ -1,0 +1,6 @@
+---
+import { iconSvg, DEFAULT_ICON_SIZE } from "../lib/icons";
+interface Props { name: string; size?: number }
+const { name, size = DEFAULT_ICON_SIZE } = Astro.props;
+---
+<Fragment set:html={iconSvg(name, size)} />

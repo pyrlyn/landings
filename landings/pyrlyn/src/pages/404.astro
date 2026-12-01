@@ -1,0 +1,8 @@
+---
+// Not-found page; nginx serves 404.html for any missing path.
+import Base from "../layouts/Base.astro";
+import { url } from "../lib/config";
+---
+<Base path="/404" title="Page not found | Pyrlyn" description="This page doesn't exist. Browse Pyrlyn's developer tools: Rtok, Ketch and Mailune." theme="home" noindex bare>
+<section class="err" aria-labelledby="err-title"><p class="err__code" aria-hidden="true">404</p><h1 id="err-title">Page not found.</h1><p class="err__text">This page doesn't exist or has moved.</p><a href={url("/")} class="btn btn--primary btn--lg">Back to home</a></section>
+</Base>
