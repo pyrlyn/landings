@@ -1,0 +1,12 @@
+# Repository-level tooling. Each landing has its own mise.toml (node, pnpm) and does not use this one for its build.
+[tools]
+cue = "0.18.0"  # CUE CLI: ci/cue -> .github/workflows/*.yml (`mise run ci:gen`)
+
+# CI config (ci/cue). The workflows in .github/workflows are generated from CUE.
+[tasks."ci:gen"]
+description = "Vet ci/cue and regenerate the generated workflows in .github/workflows"
+run = "bash scripts/ci/cue-ci.sh gen"
+
+[tasks."ci:check"]
+description = "Vet ci/cue, regenerate the workflows and fail when one differs from the committed file"
+run = "bash scripts/ci/cue-ci.sh check && bash scripts/ci/cue-ci.test.sh"
