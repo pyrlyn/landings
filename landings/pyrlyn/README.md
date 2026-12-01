@@ -99,10 +99,31 @@ Search Console is verified via a DNS TXT record, so the site needs no meta tag.
 
 ## Deploy
 
+This project is independent of `landings/mailune/`: it has its own Astro config, lockfile, tests and Dockerfiles, and
+it does not import that site's code. The two sites may link to each other by public URL (`MAILUNE_URL`) only.
+
 `Dockerfile` (build context = this directory) builds the site with Node and pnpm and serves `build/site` with
-`nginx:1.30-alpine` on port 80 (`docker/paas-nginx.conf`). `docker/static/Dockerfile` packs an already built
-`build/site` into the same nginx image for the Compose stack. Neither needs a build secret any more. The output
-contract is unchanged: `build/site`, the same routes, `404.html` for misses and `50x.html` for upstream errors.
+`nginx:1.30-alpine` on port 80 (`docker/paas-nginx.conf`). That is the image [pyrlyn/infra](https://github.com/pyrlyn/infra)
+builds for the Coolify/PaaS app still named `landing-kotlin` (context `landings/pyrlyn`, image `…/landing`, container
+port 80, host port 8101 on the dev stand). `docker/static/Dockerfile` packs an already built `build/site` into the same
+nginx image for the production Compose stack (tag `pyrlyn-landing-kotlin:<sha12>`). Neither image needs a build secret.
+The output contract is unchanged: `build/site`, the same routes, `404.html` for misses and `50x.html` for upstream errors.
+
+Build and run the PaaS image (needs a running Docker daemon):
+
+```sh
+docker build -t pyrlyn-landing .
+docker run --rm -p 8080:80 pyrlyn-landing
+# open http://localhost:8080
+```
+
+Pack an already built site for the production Compose stack (from this directory):
+
+```sh
+mise run build
+docker build --platform linux/amd64 -f docker/static/Dockerfile \
+  --build-context conf=docker/static -t pyrlyn-landing-kotlin:<sha12> build/site
+```
 
 Limitations:
 
@@ -172,7 +193,7 @@ directory, routes and HTML are unchanged, so the steps below apply with the new 
 - Site: https://pyrlyn.dev (production, Contabo host, Docker Compose stack in `/opt/sites/web/web`, service `landing`).
 - Deploy is done with Ansible from [pyrlyn/infra](https://github.com/pyrlyn/infra) (playbook `web-landing-production.yml`, added in pyrlyn/infra#22):
   1. Build the site from this directory: `mise run build` (output in `landings/pyrlyn/build/site`).
-  2. Build the amd64 image from `web-landing-kotlin/` in infra (context = `landings/pyrlyn/build/site`) and save it as a `.tar.gz`.
+  2. Build the amd64 image with `docker/static/Dockerfile` in this directory (context = `build/site`, `--build-context conf=docker/static`, tag `pyrlyn-landing-kotlin:<sha12>`) and save it as a `.tar.gz`. Infra still has a copy of the nginx config under `web/landing-kotlin/`; the image itself is built from this repository.
   3. Check first: `CONTABO_HOST=<host> ANSIBLE_SSH_ARGS='-o IdentitiesOnly=yes' ansible-playbook -i inventory web-landing-production.yml -e confirm_production=production -e landing_image=pyrlyn-landing-kotlin:<sha> -e landing_image_tar=<path-to-tar.gz> --check --diff`
   4. If the check shows `failed=0` and only the landing changes, run the same command without `--check --diff`.
   5. Rollback: the same command with `-e landing_image=pyrlyn-landing:dev -e landing_image_tar=`.

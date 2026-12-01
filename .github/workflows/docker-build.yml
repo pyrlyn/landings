@@ -1,0 +1,56 @@
+name: docker-build
+
+# Build-check each landing's images on push to main and on pull requests. Images are not pushed.
+# Each landing is its own Astro project and is built independently; the Astro build needs no secret.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: docker-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    # One job per landing: the PaaS Dockerfile (builds the site inside the image) and the static
+    # Dockerfile (packs an already built build/site). Jobs do not share a workspace or artifacts.
+    strategy:
+      fail-fast: false
+      matrix:
+        landing: [pyrlyn, mailune]
+    name: docker (${{ matrix.landing }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the PaaS image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: landings/${{ matrix.landing }}
+          file: landings/${{ matrix.landing }}/Dockerfile
+          push: false
+          cache-from: type=gha,scope=landing-paas-${{ matrix.landing }}
+          cache-to: type=gha,mode=max,scope=landing-paas-${{ matrix.landing }}
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          working_directory: landings/${{ matrix.landing }}
+      - name: Build the static site
+        working-directory: landings/${{ matrix.landing }}
+        run: mise run build
+      - name: Build the static image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: landings/${{ matrix.landing }}/build/site
+          file: landings/${{ matrix.landing }}/docker/static/Dockerfile
+          build-contexts: conf=landings/${{ matrix.landing }}/docker/static
+          push: false
+          cache-from: type=gha,scope=landing-static-${{ matrix.landing }}
+          cache-to: type=gha,mode=max,scope=landing-static-${{ matrix.landing }}
