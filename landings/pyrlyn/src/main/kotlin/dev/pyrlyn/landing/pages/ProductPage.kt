@@ -73,6 +73,8 @@ fun Ctx.productPage(entry: Project): String {
     val pd = if (slug in docs.productsWithDocs()) docs.get(slug) else null
     val gs = pd?.pages?.find { it.slug == "getting-started" && it.file == null }
     val docsCta = pd?.let { if (gs != null) docs.href(slug, gs.slug) to "Get started" else docs.href(slug) to "Read the docs" }
+    // Products with their own landing (Mailune): same page, short copy, and the main CTAs go to that site.
+    val standalone = cfg.standaloneSites[slug]
     val icons = ICON_SETS[slug] ?: ICON_SETS.getValue("rtok")
     val pageTitle = Seo.productTitle(entry)
     val pageDescription = Seo.productDescription(entry, s["overview"])
@@ -100,9 +102,12 @@ fun Ctx.productPage(entry: Project): String {
                 p("lead") { +entry.tagline }
                 div("install-hero") { raw(Sections.codeBlock(entry.install, "bash", "Install ${entry.title}")) }
                 div("hero__ctas") {
-                    a(entry.repo, classes = "btn btn--primary btn--lg") { icon("github", 18); +" View on GitHub" }
+                    if (standalone != null) {
+                        a(standalone, classes = "btn btn--primary btn--lg") { +"Visit the ${entry.title} site "; icon("arrow", 18) }
+                        a(entry.repo, classes = "btn btn--glass btn--lg") { icon("github", 18); +" View on GitHub" }
+                    } else a(entry.repo, classes = "btn btn--primary btn--lg") { icon("github", 18); +" View on GitHub" }
                     if (docsCta != null) a(docsCta.first, classes = "btn btn--glass btn--lg") { +"${docsCta.second} "; icon("arrow", 18) }
-                    if (docsCta == null && entry.homepage != null) a(entry.homepage, classes = "btn btn--glass btn--lg") { +"Documentation" }
+                    if (docsCta == null && standalone == null && entry.homepage != null) a(entry.homepage, classes = "btn btn--glass btn--lg") { +"Documentation" }
                 }
                 if (caveat != null) p("note") { icon("info", 16); span { +caveat } }
             }
@@ -228,8 +233,12 @@ fun Ctx.productPage(entry: Project): String {
             attr("aria-labelledby", "cta-title")
             div("cta cta--prop glass glass--thick tw:max-[959px]:grid-cols-[minmax(0,1fr)]") {
                 picture(ctx, theme.images, "prop", listOf(400, 800), "360px", 800, 800, cls = "cta__prop")
-                div("cta__copy") { h2("h2") { id = "cta-title"; +"Try ${entry.title} today." }; p("muted") { +"Free and open source. Star it, file an issue, or send a pull request." } }
+                div("cta__copy") {
+                    h2("h2") { id = "cta-title"; +(if (standalone != null) "See all of ${entry.title}." else "Try ${entry.title} today.") }
+                    p("muted") { +(if (standalone != null) "Features, install, usage and plans live on the ${entry.title} site." else "Free and open source. Star it, file an issue, or send a pull request.") }
+                }
                 div("cta__actions") {
+                    if (standalone != null) a(standalone, classes = "btn btn--glass btn--lg") { +"Visit the ${entry.title} site "; icon("arrow", 18) }
                     if (docsCta != null) a(docsCta.first, classes = "btn btn--glass btn--lg") { +"${docsCta.second} "; icon("arrow", 18) }
                     a(entry.repo, classes = "btn btn--primary btn--lg tw:max-w-full tw:max-sm:whitespace-normal! tw:max-sm:py-2 tw:max-sm:text-center") {
                         icon("github", 18); +" "

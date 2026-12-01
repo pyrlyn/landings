@@ -51,7 +51,7 @@ class Seo(private val cfg: SiteConfig) {
             put("isAccessibleForFree", true)
             put("offers", buildJsonObject { put("@type", "Offer"); put("name", "Free · open source"); put("price", "0"); put("priceCurrency", "USD"); put("url", "$url#pricing") })
             put("publisher", buildJsonObject { put("@id", orgId) })
-            put("sameAs", JsonArray(listOfNotNull(t.repo, t.homepage).map(::JsonPrimitive)))
+            put("sameAs", JsonArray(listOfNotNull(t.repo, t.homepage, cfg.standaloneSites[t.id]).distinct().map(::JsonPrimitive)))
             put("mainEntityOfPage", url)
         }
     }

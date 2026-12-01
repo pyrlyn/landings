@@ -20,7 +20,12 @@ data class SiteConfig(
     val apiUrl: String,
     /** Load analytics after window load + idle (PERF_DEFER_ANALYTICS=0 loads them at once). */
     val deferAnalytics: Boolean,
+    /** Origin of the standalone Mailune landing (landings/mailune); the Mailune teaser page links there. */
+    val mailuneUrl: String = MAILUNE_URL_DEFAULT,
 ) {
+    /** Standalone landing per product slug: its teaser page here links to that site instead of carrying the full copy. */
+    val standaloneSites: Map<String, String> get() = mapOf("mailune" to mailuneUrl)
+
     val algoliaEnabled: Boolean get() = algoliaAppId.isNotEmpty() && algoliaSearchKey.isNotEmpty()
 
     /** Prefix an internal path with the configured base. */
@@ -36,6 +41,7 @@ data class SiteConfig(
     companion object {
         private const val GA_FALLBACK = "G-61CRNDXXYK"
         private const val POSTHOG_FALLBACK = "phc_oirHFL4DjcX7uyo2fmEaiXB3KA25Qyv8HoAbVEv32xkH"
+        const val MAILUNE_URL_DEFAULT = "https://mailune.app/"
         private const val POSTHOG_HOST_DEFAULT = "https://eu.i.posthog.com"
 
         fun fromEnv(env: (String) -> String? = System::getenv): SiteConfig {
@@ -56,6 +62,7 @@ data class SiteConfig(
                 algoliaIndex = v("ALGOLIA_INDEX").ifEmpty { "pyrlyn" },
                 apiUrl = if (Regex("^https?://\\S+$").matches(api)) api else "",
                 deferAnalytics = env("PERF_DEFER_ANALYTICS") != "0",
+                mailuneUrl = v("MAILUNE_URL").takeIf { Regex("^https?://\\S+$").matches(it) } ?: MAILUNE_URL_DEFAULT,
             )
         }
     }

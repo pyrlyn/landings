@@ -124,9 +124,19 @@ Same variables as the Astro site (`src/lib/config.ts`). All are optional at buil
 | `POSTHOG_KEY`, `POSTHOG_HOST` | PostHog EU (public fallback built in) |
 | `PERF_DEFER_ANALYTICS` | `0` loads analytics immediately (default: after load + idle) |
 | `API_URL` | landing API for plans and the wishlist (empty means placeholders); see Backend above |
+| `MAILUNE_URL` | the standalone Mailune landing that `/mailune/` links to (default `https://mailune.app/`); see Mailune below |
 | `ALGOLIA_APP_ID`, `ALGOLIA_SEARCH_KEY`, `ALGOLIA_INDEX` | docs search (off when unset) |
 
 Search Console is verified via a DNS TXT record, so the site needs no meta tag.
+
+## Mailune
+
+Mailune has its own landing in [`landings/mailune/`](../mailune/), served at `https://mailune.app/`.
+This site keeps Mailune in the catalog, menu, footer and home page, and keeps `/mailune/` as a short
+teaser in the usual product-page layout: `content/projects/mailune.md` carries a trimmed copy, and the
+hero and closing CTAs ("Visit the Mailune site") link to `MAILUNE_URL`. The full copy lives only in
+`landings/mailune/content/projects/mailune.md`. `SiteConfig.standaloneSites` lists the products with
+their own landing.
 
 ## Layout
 
