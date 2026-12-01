@@ -1,0 +1,7 @@
+---
+// "Free · Pro $X*" or "Free".
+import { hasPro, proFor, type Project } from "../lib/catalog";
+interface Props { tool: Project }
+const { tool } = Astro.props;
+---
+{hasPro(tool) ? <Fragment>{"Free · Pro "}<span data-pro-price={tool.id}>{proFor(tool).price}</span>{"*"}</Fragment> : "Free"}

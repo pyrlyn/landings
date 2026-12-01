@@ -1,0 +1,129 @@
+@media (prefers-reduced-motion: no-preference) {
+.intro .hero__copy > * {
+animation: intro-rise .8s var(--ease, cubic-bezier(.2, .7, .2, 1)) both;
+animation-delay: calc(80ms + var(--i, 0) * 70ms);
+}
+.intro .hero__copy > :nth-child(1) {
+--i: 0;
+}
+.intro .hero__copy > :nth-child(2) {
+--i: 1;
+}
+.intro .hero__copy > :nth-child(3) {
+--i: 2;
+}
+.intro .hero__copy > :nth-child(4) {
+--i: 3;
+}
+.intro .hero__copy > :nth-child(5) {
+--i: 4;
+}
+.intro .hero__copy > :nth-child(n + 6) {
+--i: 5;
+}
+.intro .hero .stage {
+animation: intro-stage 1.3s cubic-bezier(.16, 1, .3, 1) .12s both;
+transform-origin: 50% 70%;
+}
+.intro .hero .stage .layer:not(.stage__art) {
+animation: intro-chip .9s cubic-bezier(.16, 1, .3, 1) .55s both;
+}
+.intro .nav {
+animation: intro-fade .6s ease-out both;
+}
+.rv {
+opacity: 0;
+translate: 0 28px;
+scale: .985;
+transition: opacity .7s cubic-bezier(.2, .7, .2, 1), translate .7s cubic-bezier(.2, .7, .2, 1), scale .7s cubic-bezier(.2, .7, .2, 1);
+transition-delay: calc(var(--rv-i, 0) * 60ms);
+}
+.rv.is-in {
+opacity: 1;
+translate: 0 0;
+scale: 1;
+}
+}
+.intro-gl {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+z-index: 3;
+mix-blend-mode: screen;
+}
+.hero {
+position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+.brand__cursor {
+animation: cursor-blink 1.06s steps(1, end) infinite;
+}
+}
+@keyframes cursor-blink {
+0%, 50% {
+opacity: 1;
+}
+50.01%, 100% {
+opacity: 0;
+}
+}
+@keyframes intro-rise {
+from {
+opacity: 0;
+translate: 0 18px;
+filter: blur(6px);
+}
+to {
+opacity: 1;
+translate: 0 0;
+filter: blur(0);
+}
+}
+@keyframes intro-stage {
+from {
+opacity: 0;
+transform: perspective(1200px) rotateX(16deg) rotateY(-10deg) translateY(36px) scale(.94);
+}
+to {
+opacity: 1;
+transform: none;
+}
+}
+@keyframes intro-chip {
+from {
+opacity: 0;
+translate: 0 22px;
+}
+to {
+opacity: 1;
+translate: 0 0;
+}
+}
+@keyframes intro-fade {
+from {
+opacity: 0;
+}
+to {
+opacity: 1;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.intro *, .intro *::before, .intro *::after {
+animation: none !important;
+}
+.rv {
+opacity: 1 !important;
+translate: none !important;
+scale: none !important;
+transition: none !important;
+}
+.intro-gl {
+display: none;
+}
+.brand__cursor {
+animation: none !important;
+opacity: 1;
+}
+}

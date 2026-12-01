@@ -1,0 +1,35 @@
+---
+// Ketch getting started: a vertical three-step rail.
+import { docCodeBlock, docsHref } from "../lib/docs";
+import { renderInline } from "../lib/sections";
+import type { Project } from "../lib/catalog";
+interface Props { tool: Project }
+const { tool } = Astro.props;
+const alternatives = tool.installAlternatives;
+const steps = [
+  { title: "Install Ketch", text: "One script on macOS and Linux. It runs `ketch self install` and `ketch path install`, so Ketch ends up in `~/.ketch` as one of its own packages. Then make sure `~/.ketch/bin` is on your `PATH` — `ketch doctor` tells you if it is not.", code: tool.install },
+  { title: "Install your first tool", text: "Point Ketch at any repository that publishes releases. It picks the asset built for your machine, checks the SHA-256 the release published, and links the binary onto your `PATH`.", code: "ketch install pyrlyn/rtok" },
+];
+const next = [
+  { slug: "commands", title: "Commands", text: "Every command, its form and one working example." },
+  { slug: "lockfile", title: "Lockfile", text: "Pin a machine's tools and reproduce them elsewhere." },
+  { slug: "troubleshooting", title: "Troubleshooting", text: "Failures Ketch already explains, in one place." },
+];
+/** Example output from the Ketch README demo. */
+const DEMO = `<figure class="term glass glass--thick gs__term"><div class="term__bar"><span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term__title">ketch — install &amp; verify</span></div><pre class="term__body gs__out" tabindex="0" aria-label="Example output"><span class="gs__p">$</span> ketch install pyrlyn/rtok
+<span class="gs__dim">resolving</span>   rtok (github:pyrlyn/rtok)
+<span class="gs__dim">downloading</span> rtok-aarch64-apple-darwin.tar.xz
+<span class="gs__ok">verified</span>    sha256 published by the release
+<span class="gs__ok">installed</span>   rtok 0.1.0
+
+<span class="gs__p">$</span> rtok --version
+rtok 0.1.0</pre><figcaption class="term__cap">Example output from the Ketch README demo (Apple silicon, rtok 0.1.0). Asset name and version depend on your machine and the latest release.</figcaption></figure>`;
+---
+<article class="gs" aria-labelledby="gs-title">
+<header class="gs__head"><nav class="breadcrumb" aria-label="Breadcrumb"><a href={docsHref(tool.id)}>{`${tool.title} docs`}</a><span aria-hidden="true">/</span><span>Start</span></nav><h1 class="dhero__title" id="gs-title">{`Getting started with ${tool.title}`}</h1><p class="lead">{"Three steps from nothing to a verified tool on your "}<code class="inline-code">PATH</code>{". Ketch is a command-line tool: there is no account to create and nothing to sign up for."}</p></header>
+<ol class="gs__rail">
+{steps.map((s, i) => <li class="gs__step" style={`--i:${i}`}><span class="gs__n" aria-hidden="true">{`${i + 1}`}</span><div class="gs__body glass"><h2 class="h3 gs__title"><span class="sr-only">{`Step ${i + 1}: `}</span>{s.title}</h2><p set:html={renderInline(s.text)} /><Fragment set:html={docCodeBlock(s.code, "bash")} />{i === 0 && alternatives.length > 0 && <details class="gs__alt"><summary>Windows, Homebrew or mise</summary>{alternatives.map((c) => <Fragment set:html={docCodeBlock(c, c.startsWith("irm ") ? "powershell" : "bash")} />)}</details>}</div></li>)}
+<li class="gs__step" style="--i:2"><span class="gs__n" aria-hidden="true">3</span><div class="gs__body glass"><h2 class="h3 gs__title"><span class="sr-only">Step 3: </span>See what it did</h2><p>{"Ketch reports each stage: resolving the package, downloading the asset for your platform, verifying the checksum, and the installed version. The tool is on your "}<code class="inline-code">PATH</code>{" straight away."}</p><Fragment set:html={DEMO} /></div></li>
+</ol>
+<section class="gs__next" aria-labelledby="gs-next"><h2 class="h3" id="gs-next">Where to go next</h2><ul class="gs__links" role="list">{next.map((n) => <li><a href={docsHref(tool.id, n.slug)} class="glass shine"><strong>{n.title}</strong><small>{n.text}</small></a></li>)}</ul></section>
+</article>

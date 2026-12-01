@@ -1,0 +1,38 @@
+:root {
+--container: max(1200px, 75vw);
+--gutter: clamp(24px, 1.2rem + 1.5vw, 96px);
+}
+img, video, canvas, svg {
+max-width: 100%;
+}
+img, video {
+height: auto;
+object-fit: contain;
+}
+@media (min-width: 1536px) {
+.container {
+padding-inline: var(--gutter);
+}
+.container--narrow {
+max-width: min(100%, 56rem);
+}
+.section__head {
+max-width: min(100%, 44rem);
+}
+.nav {
+padding-inline: var(--gutter);
+}
+}
+@media (min-width: 1920px) {
+html {
+font-size: clamp(16px, 7.36px + .45vw, 22px);
+}
+.grid {
+gap: var(--s-6);
+}
+}
+@media (min-width: 2560px) {
+.section {
+padding-block: calc(var(--s-10) + var(--s-6));
+}
+}

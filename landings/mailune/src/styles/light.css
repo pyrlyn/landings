@@ -1,0 +1,239 @@
+html[data-mode="light"] {
+color-scheme: light;
+--bg: #f4f6f9 !important;
+--accent: var(--accent-light) !important;
+--fg: #121821;
+--fg-strong: #05080d;
+--muted: #4c5868;
+--subtle: #5f6b7d;
+--on-accent: #ffffff;
+--danger: #b42318;
+--ok: #15803d;
+--bg-elev: #ffffff;
+--surface: rgb(255 255 255 / .74);
+--surface-lifted: rgb(255 255 255 / .92);
+--surface-opaque: #ffffff;
+--glass-fill: linear-gradient(180deg, rgb(255 255 255 / .72), rgb(255 255 255 / .5));
+--glass-edge: inset 0 0 0 1px rgb(10 20 35 / .08), inset 0 1px #ffffffcc, inset 0 -1px rgb(10 20 35 / .04);
+--hairline: rgb(10 20 35 / .1);
+--hairline-strong: rgb(10 20 35 / .18);
+--hover-1: rgb(10 20 35 / .05);
+--shadow-1: 0 0 0 1px rgb(15 25 40 / .06), 0 1px 2px rgb(15 25 40 / .08);
+--shadow-2: 0 0 0 1px rgb(15 25 40 / .06), 0 2px 4px rgb(15 25 40 / .06), 0 8px 16px -4px rgb(15 25 40 / .1);
+--shadow-3: 0 0 0 1px rgb(15 25 40 / .06), 0 4px 8px rgb(15 25 40 / .06), 0 16px 32px -8px rgb(15 25 40 / .14);
+--focus: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+}
+html[data-mode="light"] .intro-gl {
+mix-blend-mode: normal;
+}
+html[data-mode="light"] .mesh__grid {
+opacity: .5;
+filter: invert(1);
+}
+html[data-mode="light"] :is(.code, .term, .particles__stage) {
+--fg: #eef1f6;
+--fg-strong: #ffffff;
+--muted: #a4adbb;
+--subtle: #8a94a5;
+--accent: var(--accent-dark);
+--hairline: rgb(255 255 255 / .1);
+--hairline-strong: rgb(255 255 255 / .18);
+color: var(--fg);
+background: #0d1220;
+}
+html[data-mode="light"] .term__body {
+background: #0d1220;
+}
+html[data-mode="light"] .term {
+box-shadow: 0 0 0 1px rgb(10 20 35 / .35), 0 18px 40px -16px rgb(15 25 40 / .45);
+}
+html[data-mode="light"] .term__bar {
+background: #151b2b;
+--fg: #eef1f6;
+--fg-strong: #fff;
+--muted: #a4adbb;
+--hairline: rgb(255 255 255 / .1);
+}
+html[data-mode="light"] .term__ctl {
+background: rgb(255 255 255 / .1);
+}
+html[data-mode="light"] :is(.segmented, .scenes__tabs) {
+background: rgb(10 20 35 / .06);
+}
+html[data-mode="light"] .price-tier {
+background: rgb(10 20 35 / .035);
+}
+html[data-mode="light"] .price-tier--pro {
+background: linear-gradient(180deg, color-mix(in oklch, var(--card-accent) 10%, transparent), rgb(10 20 35 / .03));
+}
+html[data-mode="light"] .segmented button[aria-pressed="true"] {
+background: #fff;
+}
+html[data-mode="light"] :is(.nav__links a:hover, .menu__item:hover, .menu__item[aria-current="page"], .menu__trigger:hover, .menu__details[open] .menu__trigger) {
+background: var(--hover-1);
+}
+html[data-mode="light"] .nav__links a[aria-current="page"] {
+background: rgb(10 20 35 / .07);
+}
+html[data-mode="light"] .menu__panel {
+background: #ffffff;
+}
+html[data-mode="light"] :is(.oss-card__link, .oss-card__title span, .menu__ver, .menu__mark, .hotspot__kicker, .hotspot__tip a, .featured__title span, .featured__list svg, .ring__title span, .ring__foot, .badge--version) {
+color: color-mix(in oklch, var(--card-accent) 50%, #0b1220);
+}
+html[data-mode="light"] .badge--placeholder {
+color: #8a5a00;
+background: rgb(255 191 90 / .18);
+box-shadow: inset 0 0 0 1px rgb(180 120 0 / .45);
+}
+html[data-mode="light"] .gradient-text {
+background-image: linear-gradient(100deg, var(--accent) 0%, color-mix(in oklch, var(--accent-2) 60%, #0b1220) 100%);
+}
+html[data-mode="light"] .ring__card {
+background: radial-gradient(80% 60% at 50% 0%, color-mix(in oklch, var(--card-accent) 14%, transparent), transparent 70%), #ffffff;
+box-shadow: var(--shadow-3), 0 0 0 1px color-mix(in oklch, var(--card-accent) 25%, transparent);
+}
+html[data-mode="light"] :is(.inline-code, .prose :not(pre) > code, .card :not(pre) > code) {
+background: rgb(10 20 35 / .06);
+}
+html[data-mode="light"] .ring__card {
+background: radial-gradient(80% 60% at 50% 0%, color-mix(in oklch, var(--card-accent) 12%, #ffffff), #ffffff 70%), #ffffff;
+box-shadow: 0 0 0 1px rgb(10 20 35 / .14), 0 1px 2px rgb(15 25 40 / .08), 0 14px 32px -12px rgb(15 25 40 / .28);
+}
+html[data-mode="light"] .ring__item:not(.is-active) .ring__face {
+opacity: 1;
+filter: saturate(.75) brightness(.95);
+scale: .94;
+}
+html[data-mode="light"] .ring__item.is-active .ring__card {
+box-shadow: 0 0 0 1px color-mix(in oklch, var(--card-accent) 45%, rgb(10 20 35 / .2)), 0 2px 4px rgb(15 25 40 / .08), 0 22px 44px -14px rgb(15 25 40 / .38);
+}
+html[data-mode="light"] .ring__btn {
+background: #ffffff;
+box-shadow: 0 0 0 1px rgb(10 20 35 / .14), var(--shadow-1);
+}
+html[data-mode="light"] .wishlist__email {
+background: #ffffff;
+}
+html[data-mode="light"] .btn[aria-disabled="true"] {
+opacity: 1;
+filter: none;
+background: #e7eaf0;
+color: #3f4b5c;
+box-shadow: inset 0 0 0 1px rgb(10 20 35 / .16);
+text-shadow: none;
+}
+html[data-mode="light"] .ring__art {
+mix-blend-mode: normal;
+width: 132px;
+margin: var(--s-2) auto var(--s-3);
+filter: invert(1) hue-rotate(180deg) saturate(.9) brightness(1.04);
+mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+-webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+}
+html[data-mode="light"] .stage--ring .stage__art {
+display: none;
+}
+html[data-mode="light"] .stage--ring::before {
+content: "";
+position: absolute;
+inset: 4% -8% 0 -8%;
+z-index: 0;
+pointer-events: none;
+background: radial-gradient(closest-side, color-mix(in oklch, var(--accent) 12%, transparent), transparent 100%);
+}
+html[data-mode="light"] .ring__item:not(.is-active) .ring__card {
+box-shadow: 0 0 0 1px rgb(10 20 35 / .12), 0 6px 14px -8px rgb(15 25 40 / .22);
+}
+html[data-mode="light"] :is(.dnav__panel, .hotspot__tip, .term-chip, .route__chip, .scenes.is-ready .scenes__panel .term) {
+background: #ffffff;
+}
+html[data-mode="light"] .dnav__panel, html[data-mode="light"] .hotspot__tip {
+box-shadow: 0 0 0 1px rgb(10 20 35 / .12), var(--shadow-3);
+}
+html[data-mode="light"] .scenes.is-ready .scenes__panel .term {
+background: #0d1220;
+}
+html[data-mode="light"] .codeblock::after {
+background: #ffffff;
+}
+html[data-mode="light"] .table-wrap {
+background: #ffffff;
+box-shadow: 0 0 0 1px rgb(10 20 35 / .12);
+}
+html[data-mode="light"] .bitset__grid {
+background: rgb(10 20 35 / .04);
+}
+html[data-mode="light"] :is(.price-tier, .scenes__tabs) {
+box-shadow: inset 0 0 0 1px rgb(10 20 35 / .1);
+}
+html[data-mode="light"] :is(.card, .featured, .install-card, .faq__item, .license, .cta, .tier) {
+box-shadow: 0 0 0 1px rgb(10 20 35 / .09), 0 1px 2px rgb(15 25 40 / .05), 0 12px 28px -14px rgb(15 25 40 / .16);
+}
+html[data-mode="light"] .eyebrow {
+color: color-mix(in oklch, var(--accent) 72%, #0b1220);
+}
+html[data-mode="light"] :is(.step__n, .nextcard__n) {
+background-image: linear-gradient(180deg, var(--accent), color-mix(in oklch, var(--accent) 35%, transparent) 120%);
+}
+html[data-mode="light"] .rail__n {
+background: var(--accent);
+box-shadow: 0 0 0 6px color-mix(in oklch, var(--accent) 14%, transparent);
+}
+html[data-mode="light"] .callout:not(.callout--tip):not(.callout--important) {
+--c: color-mix(in oklch, var(--accent-2) 55%, #0b1220);
+}
+html[data-mode="light"] :is(.callout--warning, .callout--caution) {
+--c: #8a5a00;
+}
+html[data-mode="light"] .callout--tip {
+--c: #15803d;
+}
+html[data-mode="light"] .menu__current {
+color: color-mix(in oklch, var(--accent) 80%, #0b1220);
+}
+html[data-mode="light"] :is(.menu__mark, .menu__ver) {
+color: color-mix(in oklch, var(--card-accent) 38%, #0b1220);
+}
+html[data-mode="light"] .btn--primary {
+color: #ffffff;
+text-shadow: none;
+}
+html[data-mode="light"] .btn--primary:hover {
+box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 8px 22px -8px color-mix(in oklch, var(--accent) 70%, transparent);
+}
+html[data-mode="light"] .btn--glass {
+background: #ffffff;
+box-shadow: 0 0 0 1px rgb(10 20 35 / .14), var(--shadow-1);
+color: var(--fg-strong);
+}
+html[data-mode="light"] .btn--glass:hover {
+background: #f1f4f8;
+}
+html[data-mode="light"] .stage:not(.stage--ring) .stage__art {
+mix-blend-mode: normal;
+opacity: .9;
+}
+html[data-mode="light"] .stage:not(.stage--ring) .stage__art img {
+filter: invert(1) hue-rotate(180deg) saturate(.9) brightness(1.04);
+}
+html[data-mode="light"][data-theme="bindsmith"] {
+--bs-container: #f6e6d3;
+--bs-secondary-container: #d9edf9;
+}
+html[data-mode="light"][data-theme="bindsmith"] .eyebrow {
+color: #5a3410;
+}
+html[data-mode="light"][data-theme="bindsmith"] :is(.feature, .install-card) {
+background: #ffffff;
+box-shadow: 0 0 0 1px rgb(10 20 35 / .1), var(--shadow-1);
+}
+html[data-mode="light"][data-theme="bindsmith"] .dnav__item[aria-current="page"] {
+color: #0d3a57;
+}
+html[data-mode="light"] .bs-chips__row b {
+box-shadow: inset 0 0 0 1px rgb(10 20 35 / .2);
+}
+html[data-mode="light"] .bs-chips__row b:first-child {
+color: #0d3a57;
+}

@@ -1,0 +1,7 @@
+---
+import type { Flow } from "../lib/data";
+interface Props { flow: Flow }
+const { flow } = Astro.props;
+const INDEX_DIGITS = 2;
+---
+<div class="flow"><h3 class="h3 flow__title">{flow.title}</h3><ol class="flow__nodes">{flow.nodes.map((n, i) => <li class="flow__node glass shine" style={`--i:${i}`}><span class="flow__idx" aria-hidden="true">{String(i + 1).padStart(INDEX_DIGITS, "0")}</span><strong>{n.label}</strong><span class="muted small">{n.detail}</span></li>)}</ol></div>

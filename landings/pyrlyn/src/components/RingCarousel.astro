@@ -1,0 +1,30 @@
+---
+// Home hero: 3D ring carousel of product cards; behaviour in the site script.
+import Icon from "./Icon.astro";
+import Picture from "./Picture.astro";
+import ProLabel from "./ProLabel.astro";
+import { url } from "../lib/config";
+import { versionLabel, type Project } from "../lib/catalog";
+
+export interface Hotspot { x: number; y: number; tool: string; label: string; accent: string; href: string; text: string }
+interface Props { tools: Project[]; hotspots: Hotspot[] }
+const { tools, hotspots } = Astro.props;
+const n = tools.length;
+/** Unit separator between titles in data-titles. */
+const TITLE_SEPARATOR = "\u001f";
+const PREV = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+const NEXT = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+---
+<div class="ring" data-ring="" style={`--n:${n}`} role="region" aria-roledescription="carousel" aria-label="Products" data-titles={tools.map((t) => t.title).join(TITLE_SEPARATOR)}>
+<div class="ring__stage" data-ring-stage="">
+<ul class="ring__track" data-ring-track="" data-hotspots="">
+{tools.map((t, i) => {
+  const hs = hotspots.find((h) => h.tool === t.id);
+  return (
+<li class="ring__item" style={`--i:${i};--card-accent:${t.accent}`} data-ring-item="" aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${t.title}`}><div class="ring__face"><a href={url(`/${t.id}/`)} class="ring__card glass glass--thick" draggable="false"><Picture dir={t.id} name="prop" widths={[400]} sizes="240px" w={400} h={400} cls="ring__art" /><span class="ring__meta"><span class="badge badge--version" style={`--accent:${t.accent}`}>{versionLabel(t)}</span></span><strong class="ring__title">{t.title}<span>.</span></strong><span class="ring__tag">{t.tagline}</span><span class="ring__foot"><span><ProLabel tool={t} /></span><Icon name="arrow" size={16} /></span></a>{hs && <div class="hotspot ring__hs"><button class="hotspot__dot" type="button" aria-expanded="false" aria-controls={`hs-${t.id}`} style={`--card-accent:${t.accent}`}><span class="sr-only">{`${hs.label}: show a feature`}</span></button><div class="hotspot__tip glass glass--thick" id={`hs-${t.id}`} role="note" hidden="" style={`--card-accent:${t.accent}`}><p class="hotspot__kicker">{hs.label}</p><p>{hs.text}</p></div></div>}</div></li>
+  );
+})}
+</ul>
+</div>
+<div class="ring__controls" data-ring-controls="" hidden=""><button class="ring__btn" type="button" data-ring-prev="" aria-label="Previous product"><Fragment set:html={PREV} /></button><p class="ring__status" aria-live="off" data-ring-status="">{`${tools[0]?.title ?? ""} · 1 / ${n}`}</p><button class="ring__btn" type="button" data-ring-next="" aria-label="Next product"><Fragment set:html={NEXT} /></button></div>
+</div>

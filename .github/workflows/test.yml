@@ -1,9 +1,7 @@
 name: test
 
-# Unit tests for the site generator on push to main and on pull requests.
-# Only the root :test task is needed; :web-plans (the only consumer of
-# backend:landing-client) is not on that path, so this job does not need
-# BACKEND_PACKAGES_TOKEN and can run on forks.
+# Type-check, unit tests, build and output checks for each landing, on push to main and on pull
+# requests. Node and pnpm come from each landing's mise.toml; no secrets are needed, so this runs on forks.
 on:
   push:
     branches: [main]
@@ -18,7 +16,7 @@ concurrency:
 
 jobs:
   test:
-    # One job per landing under landings/ (each is its own Gradle build).
+    # One job per landing under landings/ (each is its own Astro project).
     strategy:
       fail-fast: false
       matrix:
@@ -26,17 +24,19 @@ jobs:
     name: test (${{ matrix.landing }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: landings/${{ matrix.landing }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
-        with:
-          build-root-directory: landings/${{ matrix.landing }}
-      - name: Unit tests
-        working-directory: landings/${{ matrix.landing }}
-        run: ./gradlew :test --console=plain
+          working_directory: landings/${{ matrix.landing }}
+      - name: Type-check, unit tests, build, output checks
+        run: mise run ci
+      - name: Build and check with a stub API_URL (plans widget)
+        env:
+          API_URL: https://api.e2e.test
+        run: pnpm run build && pnpm run check

@@ -1,0 +1,7 @@
+---
+// The placeholder Pro wishlist action; on product pages the plans widget swaps it for the backend's plans.
+import type { Project } from "../lib/catalog";
+interface Props { tool: Project; describedBy: string }
+const { tool, describedBy } = Astro.props;
+---
+<button class="btn btn--primary btn--block" type="button" aria-disabled="true" aria-describedby={describedBy} style={`--accent:${tool.accent}`}>Join the Pro wishlist</button>

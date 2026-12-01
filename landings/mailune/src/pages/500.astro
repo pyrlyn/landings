@@ -1,0 +1,7 @@
+---
+// Server-error page (also written as 50x.html); the home link is a literal "/" on purpose.
+import Base from "../layouts/Base.astro";
+---
+<Base path="/500" title="Server error · Mailune" description="Something went wrong on our side." theme="home" noindex bare>
+<section class="err err--500" aria-labelledby="err-title"><p class="err__code" aria-hidden="true">500</p><h1 id="err-title">Something went wrong.</h1><p class="err__text">It's on our side. Please try again in a moment.</p><a href="/" class="btn btn--primary btn--lg">Back to home</a></section>
+</Base>

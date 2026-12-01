@@ -1,0 +1,66 @@
+@layer utilities {
+.tw\:block {
+display: block;
+}
+.tw\:max-w-full {
+max-width: 100%;
+}
+.tw\:min-w-0 {
+min-width: 0;
+}
+.tw\:overflow-x-clip {
+overflow-x: clip;
+}
+@media not all and (width>=959px) {
+.tw\:max-\[959px\]\:grid-cols-\[minmax\(0\,1fr\)\] {
+grid-template-columns: minmax(0,1fr);
+}
+}
+@media not all and (width>=640px) {
+.tw\:max-sm\:py-2 {
+padding-block: 8px;
+}
+.tw\:max-sm\:text-center {
+text-align: center;
+}
+.tw\:max-sm\:whitespace-normal\! {
+white-space: normal!important;
+}
+}
+@media not all and (width>=459px) {
+.tw\:max-\[459px\]\:hidden\! {
+display: none!important;
+}
+.tw\:max-\[459px\]\:gap-2\! {
+gap: 8px!important;
+}
+.tw\:max-\[459px\]\:px-2\! {
+padding-inline: 8px!important;
+}
+.tw\:max-\[459px\]\:px-4\! {
+padding-inline: 16px!important;
+}
+.tw\:max-\[459px\]\:pr-0\! {
+padding-right: 0!important;
+}
+.tw\:max-\[459px\]\:pl-3\! {
+padding-left: 12px!important;
+}
+}
+@media not all and (width>=359px) {
+.tw\:max-\[359px\]\:gap-1\! {
+gap: 4px!important;
+}
+.tw\:max-\[359px\]\:px-1\! {
+padding-inline: 4px!important;
+}
+.tw\:max-\[359px\]\:px-3\! {
+padding-inline: 12px!important;
+}
+}
+@media (width>=460px) {
+.tw\:min-\[460px\]\:hidden\! {
+display: none!important;
+}
+}
+}

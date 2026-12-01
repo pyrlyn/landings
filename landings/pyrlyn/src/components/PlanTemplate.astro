@@ -1,0 +1,10 @@
+---
+// The tier card the plans widget clones once per backend plan. Waitlist plans keep the join form, free
+// plans the install link; a paid plan on sale keeps neither, because the API has no checkout yet.
+import Icon from "./Icon.astro";
+import type { Project } from "../lib/catalog";
+interface Props { tool: Project }
+const { tool } = Astro.props;
+const EMAIL_MAX = "254";
+---
+<template data-plan-tpl=""><article class="card glass tier"><div class="tier__head"><h3 class="h3" data-plan-name=""></h3><span class="badge badge--line" data-plan-badge="">Wishlist</span></div><p class="price"><span class="price__num" data-plan-price=""></span><span class="muted small" data-plan-interval=""></span></p><p class="muted small" data-plan-desc=""></p><ul class="checklist" data-plan-features=""><li><Icon name="check" size={16} />{" "}<span data-plan-feature=""></span></li></ul><form class="wishlist" data-plan-join=""><input type="email" name="email" class="wishlist__email" required maxlength={EMAIL_MAX} autocomplete="email" placeholder="you@example.com" aria-label={`Email for the ${tool.title} wishlist`}><button class="btn btn--primary btn--block" type="submit">Join the wishlist</button><p class="wishlist__status muted small" role="status" aria-live="polite"></p></form><a href="#install" class="btn btn--glass btn--block" data-plan-install="">Install free</a></article></template>

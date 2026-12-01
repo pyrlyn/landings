@@ -1,0 +1,22 @@
+---
+// Animated console demo, server-rendered in its final state.
+import type { Demo } from "../lib/data";
+interface Props { demo: Demo; id: string; cls?: string; manual?: boolean }
+const { demo, id, cls, manual = false } = Astro.props;
+const e = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const lines: string[] = [];
+for (const s of demo.steps) {
+  lines.push(`<span class="term__line term__line--cmd"><span class="tok-p">$ </span><span class="term__typed">${e(s.cmd)}</span></span>`);
+  if (s.note != null) lines.push(`<span class="term__line term__line--note">${e(s.note)}</span>`);
+  for (const o of s.out ?? []) lines.push(`<span class="term__line term__line--out">${e(o)}</span>`);
+}
+lines.push(`<span class="term__line term__line--cmd term__line--idle"><span class="tok-p">$ </span><span class="term__cursor"></span></span>`);
+const transcript = demo.steps.map((s) => [`$ ${s.cmd}`, s.note, ...(s.out ?? [])].filter((x) => x).join("\n")).join("\n");
+const figClass = ["term glass glass--thick", cls].filter(Boolean).join(" ");
+---
+<figure class={figClass} data-term="" data-term-manual={manual ? "" : undefined} data-term-auto={manual ? undefined : ""} aria-labelledby={`${id}-cap`}>
+<div class="term__bar"><span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term__title" id={`${id}-title`}>{demo.title}</span><button class="term__ctl" type="button" data-term-ctl="" aria-describedby={`${id}-title`} hidden="">Replay</button></div>
+<pre class="term__body" aria-hidden="true"><code set:html={lines.join("\n")}></code></pre>
+<pre class="sr-only">{transcript}</pre>
+<figcaption class="term__cap" id={`${id}-cap`}>{demo.caption}</figcaption>
+</figure>

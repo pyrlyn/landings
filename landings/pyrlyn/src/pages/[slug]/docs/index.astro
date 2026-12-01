@@ -1,0 +1,76 @@
+---
+// Docs overview per product.
+import DocsLayout from "../../../layouts/DocsLayout.astro";
+import Icon from "../../../components/Icon.astro";
+import { url } from "../../../lib/config";
+import { getTools, versionLabel, type Project } from "../../../lib/catalog";
+import { OVERVIEWS } from "../../../lib/data";
+import { docCodeBlock, docsHref, getProductDocs, productsWithDocs } from "../../../lib/docs";
+import { pack } from "../../../lib/bento";
+import { renderInline, renderMd } from "../../../lib/sections";
+import { docsIndexDescription, docsIndexTitle } from "../../../lib/seo";
+
+export async function getStaticPaths() {
+  const withDocs = new Set(productsWithDocs());
+  return (await getTools()).filter((t) => withDocs.has(t.id)).map((tool) => ({ params: { slug: tool.id }, props: { tool } }));
+}
+
+interface Props { tool: Project }
+const { tool } = Astro.props;
+const SHORT_SHA = 7;
+const INDEX_DIGITS = 2;
+const COLS_WIDE = 3;
+const COLS_NARROW = 2;
+/** A group with this many pages gets a double-height tile and a two-column list. */
+const TALL_GROUP_PAGES = 4;
+/** Pages per non-lead tile that show their summary. */
+const SUMMARIES_PER_TILE = 3;
+const pd = getProductDocs(tool.id);
+const o = OVERVIEWS[tool.id];
+const bySlug = new Map(pd.pages.map((p) => [p.slug, p]));
+const nextPages = (o?.next ?? []).map((s) => bySlug.get(s)).filter((p) => p !== undefined);
+const first = pd.pages[0];
+const lead = o?.lead ?? tool.tagline;
+const shortSha = pd.source?.sha?.slice(0, SHORT_SHA);
+const description = docsIndexDescription(tool.title, tool.tagline, pd.pages.length, pd.groups.map((g) => g.label));
+const lay3 = pack(pd.groups.map((g, i): [number, number] => [i === 0 ? 2 : 1, i > 0 && g.pages.length >= TALL_GROUP_PAGES ? 2 : 1]), COLS_WIDE);
+const lay2 = pack(pd.groups.map((_, i): [number, number] => [i === 0 ? 2 : 1, 1]), COLS_NARROW);
+const repo = pd.source?.repo ?? `pyrlyn/${tool.id}`;
+const pad = (n: number) => String(n).padStart(INDEX_DIGITS, "0");
+---
+<DocsLayout tool={tool} current={null} title={docsIndexTitle(tool.title)} description={description} headline={o?.headline ?? `${tool.title} documentation`} wide>
+<section class="dhero" aria-labelledby="dhero-title">
+<div class="dhero__copy">
+<p class="eyebrow">{o?.eyebrow ?? `${tool.title} documentation`}</p>
+<h1 class="dhero__title" id="dhero-title">{o?.headline ?? tool.tagline}</h1>
+<p class="lead" set:html={renderInline(lead)} />
+<div class="hero__ctas">{first && <a href={docsHref(tool.id, first.slug)} class="btn btn--primary btn--lg">{`Start with ${first.navTitle} `}<span aria-hidden="true">→</span></a>}<a href={url(`/${tool.id}/`)} class="btn btn--glass btn--lg">{`About ${tool.title}`}</a></div>
+<p class="dhero__src">{`${pd.pages.length} pages from `}<a href={`https://github.com/${repo}/tree/${pd.source?.ref ?? "main"}/docs`} rel="noopener"><code>{`${repo}/docs`}</code></a>{shortSha && <Fragment>{" at "}<code>{shortSha}</code></Fragment>}{`, ${versionLabel(tool)}`}</p>
+</div>
+{o && <ol class="cmdstrip glass glass--thick" aria-label="Commands to get going">{o.strip.map((s, i) => <li class="cmdstrip__row"><span class="cmdstrip__n" aria-hidden="true">{pad(i + 1)}</span><span class="cmdstrip__label">{s.label}</span><Fragment set:html={docCodeBlock(s.cmd, "bash")} /></li>)}</ol>}
+</section>
+{o && (
+<Fragment>
+<section class="dsec" aria-labelledby="how-title"><header class="section__head"><p class="eyebrow">How it works</p><h2 class="h2" id="how-title">From install to first result.</h2></header><ol class="rail">{o.steps.map((s, i) => <li class="rail__step" style={`--i:${i}`}><span class="rail__n" aria-hidden="true">{`${i + 1}`}</span><div class="rail__body"><h3 class="h3">{s.title}</h3><p set:html={renderInline(s.text)} />{s.cmd && <Fragment set:html={docCodeBlock(s.cmd, "bash")} />}</div></li>)}</ol></section>
+<section class="dsec split" aria-labelledby="concept-title"><div class="split__copy"><p class="eyebrow">{o.concept.eyebrow}</p><h2 class="h2" id="concept-title">{o.concept.title}</h2><div class="prose prose--tight" set:html={renderMd(o.concept.body)} /></div><figure class="split__code glass"><Fragment set:html={docCodeBlock(o.concept.code, o.concept.lang)} /><figcaption>{o.concept.caption}</figcaption></figure></section>
+</Fragment>
+)}
+<section class="dsec" aria-labelledby="paths-title">
+<header class="section__head"><p class="eyebrow">Paths into the docs</p><h2 class="h2" id="paths-title">Pick where to go next.</h2></header>
+<ul class="bento" role="list">
+{pd.groups.map((g, gi) => (
+<li class={["bento__tile glass shine", gi === 0 ? "bento__tile--lead" : null, lay3[gi].w >= 2 && g.pages.length >= TALL_GROUP_PAGES ? "bento__tile--cols" : null].filter(Boolean).join(" ")} style={`--c3:span ${lay3[gi].w};--r3:span ${lay3[gi].h};--c2:span ${lay2[gi].w}`}>
+<p class="bento__label">{g.label}<span>{`${g.pages.length} ${g.pages.length === 1 ? "page" : "pages"}`}</span></p>
+<ul class="bento__list" role="list">{g.pages.map((p, pi) => <li><a href={docsHref(tool.id, p.slug)} class="bento__link"><strong>{p.navTitle}<span aria-hidden="true">{" →"}</span></strong>{(gi === 0 || pi < SUMMARIES_PER_TILE) && p.summary && <small>{p.summary}</small>}</a></li>)}</ul>
+</li>
+))}
+</ul>
+</section>
+{o && (
+<Fragment>
+<section class="dsec duo" aria-labelledby="table-title"><div class="duo__table"><p class="eyebrow">{o.table.eyebrow}</p><h2 class="h3 duo__title" id="table-title">{o.table.title}</h2><div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-title"><table><thead><tr><th scope="col">{o.table.head[0]}</th><th scope="col">{o.table.head[1]}</th></tr></thead><tbody>{o.table.rows.map((r) => <tr><td set:html={renderInline(r[0])} /><td set:html={renderInline(r[1])} /></tr>)}</tbody></table></div></div><aside class={`callout callout--${o.notice.kind} duo__notice`}><p class="callout__label"><Icon name="info" size={16} />{` ${o.notice.label}`}</p><p set:html={renderInline(o.notice.text)} /></aside></section>
+<section class="dsec" aria-labelledby="faq-title"><header class="section__head"><p class="eyebrow">Questions the docs answer</p><h2 class="h2" id="faq-title">Good to know.</h2></header><div class="faq faq--docs">{o.faq.map((f) => <details class="faq__item glass"><summary>{f.q}</summary><div class="faq__body"><p set:html={renderInline(f.a)} /></div></details>)}</div></section>
+</Fragment>
+)}
+{nextPages.length > 0 && <section class="dsec" aria-labelledby="next-title"><header class="section__head"><p class="eyebrow">Next steps</p><h2 class="h2" id="next-title">Read these first.</h2></header><ol class="nextcards" role="list">{nextPages.map((p, i) => <li><a href={docsHref(tool.id, p!.slug)} class="nextcard glass shine card--lift"><span class="nextcard__n" aria-hidden="true">{pad(i + 1)}</span><strong>{p!.navTitle}</strong>{p!.summary && <small>{p!.summary}</small>}<span class="nextcard__go" aria-hidden="true">Read →</span></a></li>)}</ol></section>}
+</DocsLayout>

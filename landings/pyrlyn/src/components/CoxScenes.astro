@@ -1,0 +1,8 @@
+---
+// Cox: three glass panels in perspective.
+import Terminal from "./Terminal.astro";
+import type { Scene } from "../lib/data";
+interface Props { scenes: Scene[] }
+const { scenes } = Astro.props;
+---
+<div class="scenes" data-scenes=""><div class="scenes__tabs" role="tablist" aria-label="Ways to run cox">{scenes.map((s, i) => <button class="scenes__tab" type="button" role="tab" id={`sc-tab-${s.id}`} aria-controls={`sc-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? "0" : "-1"}><strong>{s.label}</strong><small>{s.sub}</small></button>)}</div><div class="scenes__stage">{scenes.map((s, i) => <div class="scenes__panel" role="tabpanel" id={`sc-${s.id}`} aria-labelledby={`sc-tab-${s.id}`} style={`--i:${i}`} data-scene=""><Terminal demo={s.demo} id={`sc-term-${s.id}`} manual /></div>)}</div></div>

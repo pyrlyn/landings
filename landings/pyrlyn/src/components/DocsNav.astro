@@ -1,0 +1,33 @@
+---
+// Sticky horizontal docs navigation.
+import { docsHref, type ProductDocs } from "../lib/docs";
+interface Props { pd: ProductDocs; title: string; current: string | null }
+const { pd, title, current } = Astro.props;
+/** More tabs than this get the compact scroller and the section menu. */
+const COMPACT_AFTER = 7;
+const MARK_LETTERS = 2;
+const items = [{ slug: null as string | null, navTitle: "Overview", group: "" }, ...pd.pages.map((p) => ({ slug: p.slug as string | null, navTitle: p.navTitle, group: p.group }))];
+const currentItem = items.find((it) => it.slug === current) ?? items[0];
+const compact = items.length > COMPACT_AFTER;
+const CHEVRON = `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+const href = (slug: string | null) => docsHref(pd.product, slug ?? undefined);
+---
+<nav class="dnav" aria-label={`${title} documentation`} data-dnav="">
+<div class="dnav__inner">
+<a href={docsHref(pd.product)} class="dnav__brand"><span class="dnav__mark" aria-hidden="true">{title.slice(0, MARK_LETTERS)}</span><span class="dnav__name">{`${title} `}<span>Docs</span></span></a>
+<span class="dnav__sep" aria-hidden="true"></span>
+<div class={compact ? "dnav__scroller dnav__scroller--compact" : "dnav__scroller"} data-dnav-scroller="">
+<ul class="dnav__tabs" role="list">{items.map((it, i) => <li class={i > 1 && it.group !== items[i - 1].group ? "dnav__gap" : undefined}><a href={href(it.slug)} class="dnav__tab" aria-current={it.slug === current ? "page" : undefined}>{it.navTitle}</a></li>)}</ul>
+<span class="dnav__indicator" aria-hidden="true"></span>
+</div>
+{compact && (
+<details class="dnav__sections" data-menu="">
+<summary class="dnav__summary"><span class="dnav__summary-k">Section</span>{" "}<span class="dnav__summary-v">{currentItem.navTitle}</span><Fragment set:html={CHEVRON} /></summary>
+<div class="dnav__panel glass glass--thick">
+<a href={docsHref(pd.product)} class="dnav__item" aria-current={current === null ? "page" : undefined}>Overview</a>
+{pd.groups.map((g) => <div class="dnav__group"><p class="dnav__group-label">{g.label}</p>{g.pages.map((p) => <a href={docsHref(pd.product, p.slug)} class="dnav__item" aria-current={p.slug === current ? "page" : undefined}>{p.navTitle}</a>)}</div>)}
+</div>
+</details>
+)}
+</div>
+</nav>

@@ -1,0 +1,18 @@
+---
+// AVIF + WebP picture for generated art in public/images/<dir>/<name>-<w>.{avif,webp}; nothing when the art is missing.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { url } from "../lib/config";
+import { esc } from "../lib/html";
+interface Props { dir: string; name: string; widths: number[]; sizes: string; w: number; h: number; alt?: string; cls?: string; eager?: boolean }
+const { dir, name, widths, sizes, w, h, alt = "", cls, eager = false } = Astro.props;
+const FORMATS = ["avif", "webp"];
+const has = widths.every((x) => FORMATS.every((ext) => existsSync(join(process.cwd(), "public", "images", dir, `${name}-${x}.${ext}`))));
+const set = (ext: string) => widths.map((x) => `${url(`/images/${dir}/${name}-${x}.${ext}`)} ${x}w`).join(", ");
+const last = widths[widths.length - 1];
+const img = `<img src="${esc(url(`/images/${dir}/${name}-${last}.webp`))}" alt="${esc(alt)}" srcset="${esc(set("webp"))}" sizes="${esc(sizes)}" width="${w}" height="${h}" loading="${eager ? "eager" : "lazy"}" decoding="async"${eager ? ' fetchpriority="high"' : ""}>`;
+const html = has
+  ? `<picture${cls ? ` class="${esc(cls)}"` : ""}${alt ? "" : ' aria-hidden="true"'}><source type="image/avif" srcset="${esc(set("avif"))}" sizes="${esc(sizes)}">${img}</picture>`
+  : "";
+---
+<Fragment set:html={html} />

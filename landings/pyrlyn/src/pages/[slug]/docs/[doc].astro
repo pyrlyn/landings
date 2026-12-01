@@ -1,0 +1,35 @@
+---
+// One page per synced doc plus site-authored pages.
+import DocsLayout from "../../../layouts/DocsLayout.astro";
+import KetchGettingStarted from "../../../components/KetchGettingStarted.astro";
+import { getTools, type Project } from "../../../lib/catalog";
+import { docsHref, getProductDocs, productsWithDocs, type DocPage } from "../../../lib/docs";
+import { documentationDescription, documentationTitle } from "../../../lib/seo";
+
+export async function getStaticPaths() {
+  const withDocs = new Set(productsWithDocs());
+  return (await getTools())
+    .filter((t) => withDocs.has(t.id))
+    .flatMap((tool) => getProductDocs(tool.id).pages.map((page) => ({ params: { slug: tool.id, doc: page.slug }, props: { tool, page } })));
+}
+
+interface Props { tool: Project; page: DocPage }
+const { tool, page } = Astro.props;
+const SHORT_SHA = 7;
+const pd = getProductDocs(tool.id);
+const authored = page.file === null && `${tool.id}/${page.slug}` === "ketch/getting-started";
+const shared = page.summary !== "" && pd.pages.some((p) => p !== page && p.summary === page.summary);
+const shortSha = pd.source?.sha?.slice(0, SHORT_SHA);
+---
+<DocsLayout tool={tool} current={page.slug} title={documentationTitle(page.title, tool.title, page.file)} description={documentationDescription(page.title, tool.title, page.summary, tool.tagline, shared)} toc={page.toc} wide={authored} headline={page.title} section={page.group} sourceUrl={page.sourceUrl}>
+{authored ? <KetchGettingStarted tool={tool} /> : (
+<article class="doc" aria-labelledby="doc-title">
+<header class="doc__head">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href={docsHref(tool.id)}>{`${tool.title} docs`}</a><span aria-hidden="true">/</span><span>{page.group}</span></nav>
+<h1 class="doc__title" id="doc-title">{page.title}</h1>
+<p class="doc__meta"><span>{"From "}<code>{`docs/${page.file}`}</code>{shortSha && <Fragment>{" at "}<code>{shortSha}</code></Fragment>}</span>{page.sourceUrl && <a href={page.sourceUrl} rel="noopener">{"View on GitHub "}<span aria-hidden="true">↗</span></a>}</p>
+</header>
+<div class="prose prose--doc" set:html={page.html} />
+</article>
+)}
+</DocsLayout>
