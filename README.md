@@ -2,7 +2,10 @@
 
 Static [Astro](https://astro.build) sites for [pyrlyn.dev](https://pyrlyn.dev) and [mailune.app](https://mailune.app).
 
-Each landing is its own Astro project under `landings/`, with its own `mise.toml`, `package.json` and lockfile:
+Each landing is its own Astro project under `landings/`, with its own Astro config, `package.json`, lockfile,
+`tsconfig`, `mise.toml` and Dockerfiles. They are equal peers: they do not import each other's code, share no
+workspace config, and may only link to each other by public URL. A future shared library would be fine; one site
+must never depend on the other.
 
 | Landing | Site | Directory |
 | --- | --- | --- |
@@ -21,6 +24,16 @@ mise run preview    # serve the built site
 ```
 
 The Mailune landing works the same way from `landings/mailune` (output: `landings/mailune/build/site`). No token or
-secret is needed to build either site. See [`landings/pyrlyn/README.md`](landings/pyrlyn/README.md) and
+secret is needed to build either site.
+
+Each project also has a `Dockerfile` that builds the site and serves it with nginx on port 80, and a
+`docker/static/Dockerfile` that packs an already built `build/site`. From the project directory:
+
+```sh
+docker build -t pyrlyn-landing .    # or mailune-landing in landings/mailune
+docker run --rm -p 8080:80 pyrlyn-landing
+```
+
+See [`landings/pyrlyn/README.md`](landings/pyrlyn/README.md) and
 [`landings/mailune/README.md`](landings/mailune/README.md) for the full documentation (checks, environment, deploy,
-limitations).
+how to run the Docker images, limitations).

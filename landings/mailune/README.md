@@ -80,8 +80,30 @@ docker/            nginx config for the image
 
 ## Deploy
 
-Not deployed yet. The repository builds the image (`Dockerfile`, build context = this directory, nginx on
-:80), but serving `mailune.app` needs changes in [pyrlyn/infra](https://github.com/pyrlyn/infra), made
+This project is independent of `landings/pyrlyn/`: it has its own Astro config, lockfile, tests and Dockerfiles, and
+it does not import that site's code. The two sites may link to each other by public URL (`PYRLYN_URL`) only.
+
+`Dockerfile` (build context = this directory) builds the site with Node and pnpm and serves `build/site` with
+`nginx:1.30-alpine` on port 80 (`docker/paas-nginx.conf`). `docker/static/Dockerfile` packs an already built
+`build/site` into the same nginx image. Neither image needs a build secret.
+
+Build and run the image (needs a running Docker daemon):
+
+```sh
+docker build -t mailune-landing .
+docker run --rm -p 8080:80 mailune-landing
+# open http://localhost:8080
+```
+
+Pack an already built site (from this directory):
+
+```sh
+mise run build
+docker build --platform linux/amd64 -f docker/static/Dockerfile \
+  --build-context conf=docker/static -t mailune-landing:<sha12> build/site
+```
+
+Not deployed yet. Serving `mailune.app` needs changes in [pyrlyn/infra](https://github.com/pyrlyn/infra), made
 through Ansible like the Pyrlyn landing (check run first, then live, only with Ivan's go):
 
 1. Domain and DNS: `mailune.app` as a Cloudflare zone (registered and delegated to Cloudflare), with proxied
