@@ -22,7 +22,7 @@ actions: {
 commonSteps: {
 	checkout: {uses: actions.checkout.ref, with: "persist-credentials": false}
 	// Installs the tools in the mise.toml of the directory it runs in (the repository root: cue; a landing: node, pnpm).
-	mise: {uses: actions.mise.ref}
+	mise: {uses: actions.mise.ref, with: version: "2026.11.14"}
 }
 
 // The CI config check: the committed workflows must be what ci/cue generates. Used by the `config` job.

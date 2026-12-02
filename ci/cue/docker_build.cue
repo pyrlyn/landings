@@ -49,7 +49,7 @@ workflows: "docker-build": githubactions.#Workflow & {
 					"cache-to":   "type=gha,mode=max,scope=\(_cacheScopes.paas)"
 				}
 			},
-			{uses: actions.mise.ref, with: "working_directory": _dockerDir},
+			{uses: actions.mise.ref, with: {version: "2026.11.14", "working_directory": _dockerDir}},
 			{
 				name:                "Build the static site"
 				"working-directory": _dockerDir

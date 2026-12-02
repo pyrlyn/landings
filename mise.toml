@@ -1,4 +1,7 @@
 # Repository-level tooling. Each landing has its own mise.toml (node, pnpm) and does not use this one for its build.
+
+min_version = "2026.11.14"
+
 [tools]
 cue = "0.18.0"  # CUE CLI: ci/cue -> .github/workflows/*.yml (`mise run ci:gen`)
 
