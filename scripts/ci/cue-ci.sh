@@ -5,6 +5,15 @@
 # Run through mise (`mise run ci:gen` / `mise run ci:check`) so the pinned cue is used.
 set -euo pipefail
 
+annotate_pins() {
+  local yaml="$1"
+  local pin_file="$root/scripts/ci/.annotate-pins.json"
+  (cd "$cue_dir" && cue export . -e 'actions' --out json) > "$pin_file"
+  python3 "$root/scripts/ci/annotate-action-pins.py" "$pin_file" "$yaml"
+  rm -f "$pin_file"
+}
+
+
 readonly root="$(cd "$(dirname "$0")/../.." && pwd)"
 readonly cue_dir="$root/ci/cue"
 # <workflow name in ci/cue>:<file in .github/workflows>
@@ -23,6 +32,7 @@ for entry in "${workflows[@]}"; do
     echo
     (cd "$cue_dir" && cue export . -e "workflows[\"$workflow\"]" --out yaml)
   } > "$root/$out"
+  annotate_pins "$root/$out"
   outs+=("$out")
 done
 

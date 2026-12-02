@@ -43,7 +43,7 @@ workflows: "lighthouse-nightly": githubactions.#Workflow & {
 			"timeout-minutes": timeouts.lighthouse
 			steps: [
 				{name: "Checkout", uses: actions.checkout.ref, with: "persist-credentials": "false"},
-				{name: "Set up mise (node, pnpm)", uses: actions.mise.ref, with: "working_directory": _lighthouseDir},
+				{name: "Set up mise (node, pnpm)", uses: actions.mise.ref, with: {version: "2026.11.14", "working_directory": _lighthouseDir}},
 				{
 					name: "Build site"
 					// Production build env, served from the root so the audited URLs are /, /rtok/, /rtok/docs/.

@@ -40,7 +40,7 @@ workflows: test: githubactions.#Workflow & {
 			defaults: run: "working-directory": "landings/${{ matrix.landing }}"
 			steps: [
 				commonSteps.checkout,
-				{uses: actions.mise.ref, with: "working_directory": "landings/${{ matrix.landing }}"},
+				{uses: actions.mise.ref, with: {version: "2026.11.14", "working_directory": "landings/${{ matrix.landing }}"}},
 				{name: "Type-check, unit tests, build, output checks", run: "mise run ci"},
 				{
 					name: "Build and check with a stub API_URL (plans widget)"
