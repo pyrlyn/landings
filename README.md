@@ -37,3 +37,18 @@ docker run --rm -p 8080:80 pyrlyn-landing
 See [`landings/pyrlyn/README.md`](landings/pyrlyn/README.md) and
 [`landings/mailune/README.md`](landings/mailune/README.md) for the full documentation (checks, environment, deploy,
 how to run the Docker images, limitations).
+
+## CI config
+
+The workflows in `.github/workflows/` (`test.yml`, `docker-build.yml`, `lighthouse-nightly.yaml`) are generated from the
+CUE package in [`ci/cue/`](ci/cue/): GitHub needs YAML on disk, but CUE is the source. Never edit the YAML by hand; each
+file starts with a do-not-edit header.
+
+```sh
+mise install          # cue, from the root mise.toml
+mise run ci:gen       # vet ci/cue and rewrite the workflows
+mise run ci:check     # regenerate and fail when a workflow differs from the committed file
+```
+
+The `config / cue` job in `test.yml` runs `mise run ci:check` on every pull request. Action versions are pinned to
+commit SHAs in `ci/cue/actions.cue`. `pnpm-lock.yaml` in each landing stays YAML: pnpm owns it.
