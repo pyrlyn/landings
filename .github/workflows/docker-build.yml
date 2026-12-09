@@ -18,6 +18,7 @@ jobs:
         landing:
           - pyrlyn
           - mailune
+          - vylnar
     name: docker (${{ matrix.landing }})
     runs-on: ubuntu-latest
     timeout-minutes: 30

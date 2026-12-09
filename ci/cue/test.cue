@@ -44,6 +44,7 @@ workflows: test: githubactions.#Workflow & {
 				{name: "Type-check, unit tests, build, output checks", run: "mise run ci"},
 				{
 					name: "Build and check with a stub API_URL (plans widget)"
+					if: "matrix.landing != 'vylnar'"
 					env: API_URL: "https://api.e2e.test"
 					run: "pnpm run build && pnpm run check"
 				},
