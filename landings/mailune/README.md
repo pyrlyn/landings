@@ -83,15 +83,18 @@ docker/            nginx config for the image
 This project is independent of `landings/pyrlyn/`: it has its own Astro config, lockfile, tests and Dockerfiles, and
 it does not import that site's code. The two sites may link to each other by public URL (`PYRLYN_URL`) only.
 
-`Dockerfile` (build context = this directory) builds the site with Node and pnpm and serves `build/site` with
-`nginx:1.30-alpine` on port 80 (`docker/paas-nginx.conf`). `docker/static/Dockerfile` packs an already built
-`build/site` into the same nginx image. Neither image needs a build secret.
+`Dockerfile` (build context = this directory) is the dedicated Mailune image. It is multi-stage:
+`node:26.12.1-alpine` builds `build/site` with pnpm, then `nginxinc/nginx-unprivileged:1.30.6-alpine` serves it as
+uid 101 on port 8080 (`docker/nginx.conf`, security headers from `docker/static/security-headers.conf`). Both base
+images are pinned by tag and digest. The image has a `HEALTHCHECK` on `GET /healthz` and runs fine with
+`--read-only --tmpfs /tmp --cap-drop ALL`. `docker/static/Dockerfile` packs an already built `build/site` into the same
+nginx base (same port, health check and headers). Neither image needs a build secret.
 
 Build and run the image (needs a running Docker daemon):
 
 ```sh
 docker build -t mailune-landing .
-docker run --rm -p 8080:80 mailune-landing
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL -p 8080:8080 mailune-landing
 # open http://localhost:8080
 ```
 
