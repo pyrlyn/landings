@@ -1,11 +1,12 @@
 package ci
 
 // The sites under landings/. Each is its own Astro project with its own mise.toml, lockfile and Dockerfiles, and the
-// two share no config. This only lists them so a workflow runs one job per site; a new site is one more entry.
+// projects share no config. This only lists them so a workflow runs one job per site; a new site is one more entry.
 landings: [string]: {}
 landings: {
 	pyrlyn:  {}
 	mailune: {}
+	vylnar:  {}
 }
 
 // Names in declaration order, for a job matrix.

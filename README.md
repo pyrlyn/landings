@@ -1,6 +1,6 @@
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="landings/pyrlyn/public/pyrlyn/pyrlyn-mark-on-dark.svg"><img src="landings/pyrlyn/public/pyrlyn/pyrlyn-mark-on-light.svg" width="32" height="32" alt="" align="absmiddle"></picture> landings</h1>
 
-Static [Astro](https://astro.build) sites for [pyrlyn.dev](https://pyrlyn.dev) and [mailune.app](https://mailune.app).
+Static [Astro](https://astro.build) sites for [pyrlyn.dev](https://pyrlyn.dev), [mailune.app](https://mailune.app) and the Vylnar preview.
 
 Each landing is its own Astro project under `landings/`, with its own Astro config, `package.json`, lockfile,
 `tsconfig`, `mise.toml` and Dockerfiles. They are equal peers: they do not import each other's code, share no
@@ -10,6 +10,7 @@ must never depend on the other.
 | Landing | Site | Directory |
 | --- | --- | --- |
 | Pyrlyn | [pyrlyn.dev](https://pyrlyn.dev) | [`landings/pyrlyn/`](landings/pyrlyn/) |
+| Vylnar | Coming soon | [`landings/vylnar/`](landings/vylnar/) |
 | Mailune | [mailune.app](https://mailune.app) | [`landings/mailune/`](landings/mailune/) |
 
 Further landings can be added next to them. GitHub Actions workflows stay at the repository root and run each project
@@ -24,7 +25,7 @@ mise run preview    # serve the built site
 ```
 
 The Mailune landing works the same way from `landings/mailune` (output: `landings/mailune/build/site`). No token or
-secret is needed to build either site.
+secret is needed to build any site.
 
 Each project also has a `Dockerfile` that builds the site and serves it with nginx on port 80, and a
 `docker/static/Dockerfile` that packs an already built `build/site`. From the project directory:
