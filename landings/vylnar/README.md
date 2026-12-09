@@ -5,6 +5,17 @@ Light and dark use the supplied D artwork in public/. The workspace, app tiles
 and feature thumbnails are illustrative HTML and SVG. They do not control a Mac.
 The pre-release page contains no active downloads, price or release date.
 
+## Collection switch
+
+Builds default to Coming Soon with Docs and no signup form. Only the exact
+build-time value `PUBLIC_EARLY_ACCESS_ENABLED=true` enables registration.
+Setting a URL alone never enables it. For the opt-in image pass
+`--build-arg PUBLIC_EARLY_ACCESS_ENABLED=true`. Keep the default artifact for
+rollback. Close the edge route first, then serve the default artifact and
+purge caches. A static build switch cannot disable previously loaded clients.
+Tests exercise a separate opt-in preview in build/signup-preview and leave
+build/site unchanged. Run CI with the switch unset.
+
 ## Local checks
 
 From landings/vylnar, install the pinned Node and pnpm with mise install.
@@ -18,7 +29,7 @@ in both themes. Use mise run preview for manual review on port 4321.
 ## Integration
 
 The build defaults to the relative path /v1/early-access. The static image
-alone cannot store requests. For local integration only, build with
+alone cannot store requests. For local integration only, build with PUBLIC_EARLY_ACCESS_ENABLED=true and
 PUBLIC_EARLY_ACCESS_URL=http://127.0.0.1:8788/v1/early-access and preview
 at http://127.0.0.1:4321. Use an isolated test endpoint with that exact
 allowed origin. Use synthetic addresses under example.test only.

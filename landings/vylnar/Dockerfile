@@ -3,6 +3,7 @@ WORKDIR /app
 RUN npm install --global --no-fund --no-audit pnpm@12.15.0
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
+ARG PUBLIC_EARLY_ACCESS_ENABLED=false
 COPY src ./src
 COPY public ./public
 COPY astro.config.mjs tsconfig.json ./
