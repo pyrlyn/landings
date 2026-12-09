@@ -61,6 +61,14 @@ const docs = Astro.url.pathname.startsWith('/docs')
     }
     menu.onclick = () => toggle(!nav.classList.contains('open'))
     nav.onclick = () => toggle(false)
+    document.addEventListener('focusin', event => {
+      if (nav.classList.contains('open') && event.target instanceof Node &&
+          event.target !== menu && !nav.contains(event.target)) toggle(false)
+    })
+    document.addEventListener('click', event => {
+      if (event.target instanceof Node && !menu.contains(event.target) && !nav.contains(event.target)) toggle(false)
+    })
+    matchMedia('(max-width: 760px)').addEventListener('change', () => toggle(false))
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus() }
     })

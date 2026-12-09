@@ -44,7 +44,7 @@ if (endpoint !== '/v1/early-access') {
       <input class="trap" tabindex="-1" aria-hidden="true" autocomplete="off" id="website" aria-label="Leave empty" />
       <label class="consent"><input required type="checkbox" id="consent" />I agree to Vylnar storing and processing my email to manage my early access request.</label>
       <div class="buttons"><button class="primary" type="submit" disabled>Get Early Access <ArrowRight size={18}/></button><a href="/docs/privacy/">Privacy</a></div>
-      <p role="status" aria-atomic="true"></p>
+      <p role="status" aria-atomic="true" tabindex="-1"></p>
       <noscript>Enable JavaScript to send your request.</noscript>
     </form>
   </section>
@@ -57,6 +57,10 @@ if (endpoint !== '/v1/early-access') {
     form.onsubmit = async event => {
       event.preventDefault()
       if (button.disabled || !form.reportValidity()) return
+      // Disabling the active control moves focus to the document body.
+      // Restore it on completion only if the user did not move elsewhere.
+      const restoreFocus = form.contains(document.activeElement)
+      let focusTarget: HTMLElement = button
       button.disabled = true
       status.textContent = 'Sending your request…'
       const payload = { email: field('email').value, consent: field('consent').checked,
@@ -70,10 +74,12 @@ if (endpoint !== '/v1/early-access') {
         })
         if (response.status === 202) {
           form.reset()
+          focusTarget = status
           status.textContent = 'Thank you. Your early access request was received.'
         } else if (response.status === 429) {
           status.textContent = 'Too many requests. Try again in a minute.'
         } else if (response.status === 400) {
+          focusTarget = field('email')
           status.textContent = 'Check your email address and consent, then try again.'
         } else throw Error()
       } catch {
@@ -81,6 +87,7 @@ if (endpoint !== '/v1/early-access') {
       } finally {
         inputs.forEach(input => input.disabled = false)
         button.disabled = false
+        if (restoreFocus && document.activeElement === document.body) focusTarget.focus()
       }
     }
   </script>

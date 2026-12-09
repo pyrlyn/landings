@@ -27,6 +27,9 @@ test('production preview', async t => {
           await page.getByRole('button',{name:'Menu'}).press('Enter')
           assert.equal(await page.locator('nav').isVisible(), true)
           await page.keyboard.press('Escape')
+          assert.equal(await page.getByRole('button',{name:'Menu'}).evaluate(b => b === document.activeElement), true)
+          await page.getByRole('button',{name:'Menu'}).press('Enter')
+          await page.locator('nav a').last().press('Tab')
           assert.equal(await page.locator('nav').isVisible(), false)
         }
         if (width === 1511 || width === 390) {
@@ -65,7 +68,7 @@ test('production preview', async t => {
       assert.deepEqual(req.postDataJSON(), {email:'test@example.test',consent:true,consent_version:'early-access-v1',website:''})
       attempts++
       await pending
-      await route.fulfill({ status: [503,429,202][attempts-1] })
+      await route.fulfill({ status: [503,429,400,202][attempts-1] })
     })
     await page.goto('/')
     await page.locator('.intro .primary').press('Enter')
@@ -81,10 +84,15 @@ test('production preview', async t => {
     assert.ok(await submit.isDisabled())
     release()
     await page.getByText(/couldn’t send/).waitFor()
-    await submit.click()
+    assert.equal(await submit.evaluate(b => b === document.activeElement), true)
+    await page.keyboard.press('Enter')
     await page.getByText(/Too many/).waitFor()
-    await submit.click()
+    await page.keyboard.press('Enter')
+    await page.getByText(/Check your email/).waitFor()
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
+    await page.keyboard.press('Enter')
     await page.getByText(/was received/).waitFor()
+    assert.equal(await page.getByRole('status').evaluate(s => s === document.activeElement), true)
     assert.equal(await page.locator('#email').inputValue(),'')
     assert.equal(await page.locator('#consent').isChecked(),false)
     await page.getByRole('button',{name:'Dark theme'}).click()
