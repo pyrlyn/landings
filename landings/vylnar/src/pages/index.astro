@@ -10,7 +10,7 @@ import { signupEnabled } from '../signup'
 <Layout title="Coming Soon" description={signupEnabled ? "A modular workspace for Mac. Explore Vylnar and request early access." : "Explore Vylnar, a modular workspace for Mac."}>
   <section class="hero">
     <div class="intro">
-      <span id="coming-soon" class="eyebrow">Coming Soon</span>
+      <span id="coming-soon" tabindex="-1" class="eyebrow">Coming Soon</span>
       <h1>Make your<br/>Mac <em>yours.</em></h1>
       <p>Launch apps, arrange windows and switch between workspaces. Vylnar brings it all together in a native Mac experience.</p>
       <div class="buttons">{signupEnabled

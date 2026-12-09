@@ -22,7 +22,7 @@ if (endpoint !== '/v1/early-access') {
     </form>
   </section>
   <script>
-    const form = document.querySelector('form')!
+    const form = document.querySelector<HTMLFormElement>('#early-access form')!
     const button = form.querySelector('button')!
     const status = form.querySelector<HTMLElement>('[role=status]')!
     const field = (name: string) => form.querySelector<HTMLInputElement>('#' + name)!

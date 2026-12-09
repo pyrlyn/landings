@@ -12,7 +12,9 @@ test('default build has no active registration on the landing or Docs', async t 
   t.after(() => server.stop())
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
-  const page = await browser.newPage({ baseURL: 'http://127.0.0.1:' + server.port })
+  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:' + server.port })
+  const page = await context.newPage()
+  page.setDefaultTimeout(6000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   for (const path of ['/', '/docs/', '/docs/privacy/']) {
@@ -21,6 +23,18 @@ test('default build has no active registration on the landing or Docs', async t 
     assert.doesNotMatch(await page.content(), /Get Early Access|early-access-v1|\/v1\/early-access/)
     await page.locator('nav a[href="/#coming-soon"]').click()
     await page.locator('#coming-soon').waitFor()
+    await page.waitForFunction(() => document.activeElement?.id === 'coming-soon')
+  }
+  for (const [width, height] of [[390,844],[1511,1041]]) {
+    await page.setViewportSize({ width, height })
+    for (const colorScheme of ['light','dark']) {
+      await page.emulateMedia({ colorScheme })
+      await page.goto('/', { waitUntil: 'networkidle' })
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
+      assert.deepEqual(results.violations.map(v => [v.id, v.nodes.map(n => n.target)]), [])
+    }
   }
   assert.deepEqual(errors, [])
   await page.locator('.intro .primary').click()
