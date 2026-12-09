@@ -1,9 +1,13 @@
-# Static image for the Mailune Astro landing (mailune.app). Same layout as the Pyrlyn static
-# image; mailune.app is not in pyrlyn/infra yet. Build context = landings/mailune/build/site:
+# Static image for the Mailune Astro landing: packs an already built build/site into the same
+# unprivileged nginx base as ./Dockerfile (uid 101, port 8080). Build context = landings/mailune/build/site:
 #   docker build --platform linux/amd64 -f docker/static/Dockerfile \
 #     --build-context conf=docker/static -t mailune-landing:<sha12> build/site
 #   (run from landings/mailune/ after `mise run build`)
-FROM nginx:1.30-alpine
-COPY --from=conf default.conf /etc/nginx/conf.d/default.conf
-COPY --from=conf security-headers.conf /etc/nginx/security-headers.conf
-COPY . /usr/share/nginx/html
+FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+COPY --chown=root:root --from=conf default.conf /etc/nginx/conf.d/default.conf
+COPY --chown=root:root --from=conf security-headers.conf /etc/nginx/security-headers.conf
+COPY --chown=root:root . /usr/share/nginx/html
+USER 101
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1

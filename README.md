@@ -27,12 +27,15 @@ mise run preview    # serve the built site
 The Mailune landing works the same way from `landings/mailune` (output: `landings/mailune/build/site`). No token or
 secret is needed to build any site.
 
-Each project also has a `Dockerfile` that builds the site and serves it with nginx on port 80, and a
-`docker/static/Dockerfile` that packs an already built `build/site`. From the project directory:
+Each project also has its own `Dockerfile` that builds the site and serves it with nginx, and a
+`docker/static/Dockerfile` that packs an already built `build/site`. The Pyrlyn image listens on port 80; the Mailune
+image runs unprivileged nginx (uid 101) on port 8080 with a `/healthz` health check. From the project directory:
 
 ```sh
-docker build -t pyrlyn-landing .    # or mailune-landing in landings/mailune
+docker build -t pyrlyn-landing .     # landings/pyrlyn
 docker run --rm -p 8080:80 pyrlyn-landing
+docker build -t mailune-landing .    # landings/mailune
+docker run --rm -p 8080:8080 mailune-landing
 ```
 
 See [`landings/pyrlyn/README.md`](landings/pyrlyn/README.md) and
