@@ -18,8 +18,9 @@ RUN pnpm install --frozen-lockfile
 COPY src ./src
 COPY public ./public
 COPY astro.config.mjs tsconfig.json ./
-# Signup endpoint baked into the page (relative by default). Never a secret.
-ARG PUBLIC_EARLY_ACCESS_URL=/v1/early-access
+# Optional signup endpoint override baked into the page. Unset, the build uses the
+# default in src/pages/index.astro. Never a secret.
+ARG PUBLIC_EARLY_ACCESS_URL
 RUN pnpm run build && test -f build/site/index.html && test -f build/site/docs/index.html
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03

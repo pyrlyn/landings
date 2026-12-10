@@ -17,14 +17,40 @@ in both themes. Use mise run preview for manual review on port 4321.
 
 ## Early access
 
-The early access signup form (POST to /v1/early-access) is removed from the page.
-The `#early-access` section stays, with the note "Early access is not open yet."
-The hero and footer "Get Early Access" links still scroll to that section.
-The production deploy in pyrlyn/infra (#171) refuses an image whose `index.html`
-contains `<form`, `/v1/early-access` or `type="email"`, and requires a non-empty
-`docs/index.html` and the text "Coming Soon". Do not restore the form without
-changing that guard. The `PUBLIC_EARLY_ACCESS_URL` build argument in the
-Dockerfile is unused while the form is absent.
+The `#early-access` section has the early access signup form restored from before
+pyrlyn/landings#36. The hero and footer "Get Early Access" links scroll to the
+section and focus the email field.
+
+The form never submits natively: it has no `method` (so a native submit would be
+a GET, and the inputs have no `name`), the submit button is disabled until the
+client script enables it, and a `<noscript>` note asks to enable JavaScript. The
+script calls `preventDefault()` and sends one `fetch` POST with
+`Content-Type: application/json`, `mode: 'cors'` and `credentials: 'omit'`:
+
+```json
+{"email":"you@example.com","consent":true,"consent_version":"early-access-v1","website":""}
+```
+
+These are the field names of the `vylnar-api early-access` handler
+(`internal/earlyaccess/signup.go`). `website` is the honeypot and must be empty.
+The endpoint is `action` and `data-url` on the form. It defaults to
+`https://api.vylnar.app/v1/early-access` and is configurable at build time with
+`PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute
+HTTPS URL with the exact path `/v1/early-access`, or `http://127.0.0.1` for local
+integration. Never put secrets in this value.
+
+Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
+shows friendly messages for 400 (check email and consent), 403 (request not
+accepted from this page), 415 (unexpected format), 429 (too many requests) and
+503 ("Early access is not open yet", collection disabled on the API). While
+sending, the inputs and the button are disabled.
+
+Deploying the form needs the Vylnar API deployed at api.vylnar.app first and the
+privacy, retention and deletion policies approved (vylnar-api
+`docs/early-access.md`). The release guard in pyrlyn/infra#173 requires every
+enabled form to target `https://api.vylnar.app/v1/early-access` through `action`
+and `data-url`, and blocks the landing until the API responds. In a full release
+the API is deployed before the landing.
 
 ## Packaging and future deployment
 
