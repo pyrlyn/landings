@@ -26,6 +26,35 @@ contains `<form`, `/v1/early-access` or `type="email"`, and requires a non-empty
 changing that guard. The `PUBLIC_EARLY_ACCESS_URL` build argument in the
 Dockerfile is unused while the form is absent.
 
+## Analytics
+
+Google Analytics 4 and PostHog, the same two tools and the same deferred bootstrap as
+landings/pyrlyn and landings/mailune (`src/lib/config.ts`, `src/lib/head-scripts.ts`,
+injected by `src/Layout.astro`). The libraries load after window load + idle.
+
+Vylnar uses its **own** GA4 property and its **own** PostHog project. There is no built-in
+fallback: with no IDs at build time, no analytics script is rendered. The IDs of the other
+landings (GA4 `G-61CRNDXXYK`, the shared PostHog key) are never used here, and
+`tests/analytics.test.mjs` asserts that the built site does not contain them.
+
+| var | purpose |
+|-|-|
+| `GA_MEASUREMENT_ID` | Vylnar GA4 measurement ID (`G-...`). Empty or `off`: GA4 off |
+| `POSTHOG_KEY` | Vylnar PostHog project key (`phc_...`). Empty or `off`: PostHog off |
+| `POSTHOG_HOST` | PostHog API host (default `https://eu.i.posthog.com`) |
+| `PERF_DEFER_ANALYTICS` | `0` loads analytics immediately (default: after load + idle) |
+
+The same names are Docker build arguments of the `Dockerfile` build stage.
+
+Privacy: PostHog is initialised with `mask_all_text`, `mask_all_element_attributes`,
+`capture_pageview: true` and `disable_session_recording: true`, so autocapture does not
+collect element text or attributes and no session replay runs. The bootstrap does not patch
+`fetch`, so the early access JSON request is not observed by analytics. No form values are
+sent to GA4 or PostHog by this code.
+
+Consent: like landings/pyrlyn and landings/mailune, this site has no cookie consent banner.
+Whether Vylnar needs one before analytics is enabled is an open question.
+
 ## Packaging and future deployment
 
 Run mise run build to produce build/site. The output is served at the
