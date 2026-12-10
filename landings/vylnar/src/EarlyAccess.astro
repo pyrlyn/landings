@@ -2,7 +2,7 @@
 import { ArrowRight } from '@lucide/astro'
 // Baked into the page at build time. Never a secret.
 const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.app/v1/early-access'
-{
+if (endpoint !== '/v1/early-access') {
   const url = new URL(endpoint)
   if (url.pathname !== '/v1/early-access' || url.href !== url.origin + url.pathname ||
     !(url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === '127.0.0.1'))) throw Error('Invalid registration endpoint')

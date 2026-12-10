@@ -50,7 +50,9 @@ The endpoint is `action` and `data-url` on the form. It defaults to
 `https://api.vylnar.app/v1/early-access` and is configurable at build time with
 `PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute
 HTTPS URL with the exact path `/v1/early-access`, or `http://127.0.0.1` for local
-integration. Never put secrets in this value.
+integration. The isolated direct TLS profile in pyrlyn/infra#170 also supports
+an explicit `/v1/early-access` override. The shared production proxy rejects
+this relative path. Never put secrets in this value.
 
 Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
 shows friendly messages for 400 (check email and consent), 403 (request not
