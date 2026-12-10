@@ -16,6 +16,7 @@ RUN npm install --global --no-fund --no-audit pnpm@$PNPM_VERSION
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY src ./src
+COPY scripts ./scripts
 COPY public ./public
 COPY astro.config.mjs tsconfig.json ./
 # Signup endpoint baked into the page (relative by default). Never a secret.
