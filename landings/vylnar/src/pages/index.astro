@@ -4,14 +4,18 @@ import Thumbnail from '../Thumbnail.astro'
 import Workspace from '../Workspace.astro'
 import { guides } from '../guides'
 import { ArrowRight, ChevronRight, Mail } from '@lucide/astro'
+import EarlyAccess from '../EarlyAccess.astro'
+import { signupEnabled } from '../signup'
 ---
-<Layout title="Coming Soon" description="A modular workspace for Mac. Explore Vylnar and request early access.">
+<Layout title="Coming Soon" description={signupEnabled ? "A modular workspace for Mac. Explore Vylnar and request early access." : "Explore Vylnar, a modular workspace for Mac."}>
   <section class="hero">
     <div class="intro">
-      <span class="eyebrow">Coming Soon</span>
+      <span id="coming-soon" tabindex="-1" class="eyebrow">Coming Soon</span>
       <h1>Make your<br/>Mac <em>yours.</em></h1>
       <p>Launch apps, arrange windows and switch between workspaces. Vylnar brings it all together in a native Mac experience.</p>
-      <div class="buttons"><a class="primary" href="#early-access"><Mail size={20}/>Get Early Access</a>
+      <div class="buttons">{signupEnabled
+        ? <a class="primary" href="#early-access"><Mail size={20}/>Get Early Access</a>
+        : <a class="primary" href="/docs/">Open Docs <ArrowRight size={20}/></a>}
         <a class="glass" href="#features">Explore features <ChevronRight size={18}/></a></div>
     </div>
     <Workspace/>
@@ -28,11 +32,5 @@ import { ArrowRight, ChevronRight, Mail } from '@lucide/astro'
     </div>
     <div class="samples">{['light','dark'].map(theme => <button class="glass" data-mode={theme}><span>{theme === 'light' ? 'Light' : 'Dark'}</span></button>)}</div>
   </section>
-  <section id="early-access" class="glass split" tabindex="-1">
-    <div><span class="eyebrow">Coming Soon</span><h2>Get Early Access</h2>
-      <p>Join the list for Vylnar on Mac. No account or payment required.</p>
-    </div>
-    <div class="buttons"><p class="note">Early access is not open yet. Check back soon.</p>
-      <a href="/docs/privacy/">Privacy</a></div>
-  </section>
+  {signupEnabled && <EarlyAccess/>}
 </Layout>
