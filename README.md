@@ -10,7 +10,6 @@ must never depend on the other.
 | Landing | Site | Directory |
 | --- | --- | --- |
 | Pyrlyn | [pyrlyn.dev](https://pyrlyn.dev) | [`landings/pyrlyn/`](landings/pyrlyn/) |
-| Vylnar | Coming soon | [`landings/vylnar/`](landings/vylnar/) |
 | Mailune | [mailune.app](https://mailune.app) | [`landings/mailune/`](landings/mailune/) |
 
 Further landings can be added next to them. GitHub Actions workflows stay at the repository root and run each project
