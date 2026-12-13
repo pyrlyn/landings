@@ -6,7 +6,6 @@ landings: [string]: {}
 landings: {
 	pyrlyn:  {}
 	mailune: {}
-	vylnar:  {}
 }
 
 // Names in declaration order, for a job matrix.
