@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { clip, documentationTitle, firstSentence, graph, plain, wordClip } from "../src/lib/seo.ts";
+import { clip, documentationTitle, firstSentence, graph, plain, sourceCode, wordClip } from "../src/lib/seo.ts";
 
 const SEO_TITLE_MAX = 60;
 
@@ -40,4 +40,11 @@ test("graph escapes script breakouts", () => {
   const g = graph([{ name: "</script><script>x" }]);
   assert.ok(!g.includes("</script>"));
   assert.ok(g.includes("\\u003c/script>"));
+});
+
+test("source code names a language only when the front matter does (#23)", () => {
+  const base = { id: "stator", title: "Stator", repo: "https://github.com/pyrlyn/stator" };
+  assert.equal("programmingLanguage" in sourceCode(base), false);
+  assert.equal(sourceCode({ ...base, language: "TypeScript" }).programmingLanguage, "TypeScript");
+  assert.equal(sourceCode({ ...base, language: "" }).programmingLanguage, undefined);
 });

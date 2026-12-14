@@ -28,6 +28,8 @@ export const projectFields = z.object({
   featured: z.boolean().optional(),
   /** Sort order on the marketplace (ascending); unsorted tools follow alphabetically. */
   order: z.number().int().optional(),
+  /** Main programming language of the source code (JSON-LD `programmingLanguage`); left out when unset. */
+  language: z.string().trim().min(1).max(40).optional(),
 });
 
 /**

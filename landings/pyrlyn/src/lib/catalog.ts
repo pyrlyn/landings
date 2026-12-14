@@ -27,6 +27,8 @@ export interface Project {
   proPrice?: string;
   featured: boolean;
   order?: number;
+  /** Main programming language of the source code, when the front matter names one. */
+  language?: string;
   body: string;
 }
 
@@ -58,6 +60,7 @@ export async function getTools(): Promise<Project[]> {
       accentLight: e.data.accentLight,
       proPrice: e.data.pro_price,
       featured: e.data.featured === true,
+      language: e.data.language,
       order: e.data.order,
       body: e.body ?? "",
     }))
