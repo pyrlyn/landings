@@ -31,9 +31,9 @@ export interface SiteConfig {
 
 type Env = Record<string, string | undefined>;
 
-/** Normalizes SITE_BASE to "/" or "/<path>/". */
+/** Normalizes SITE_BASE to "/" or "/<path>/". Surrounding whitespace is dropped, like every other variable. */
 export function normalizeBase(raw: string | undefined): string {
-  const trimmed = (raw ?? "/").replace(/^\/+|\/+$/g, "");
+  const trimmed = (raw ?? "/").trim().replace(/^\/+|\/+$/g, "");
   return trimmed ? `/${trimmed}/` : "/";
 }
 
