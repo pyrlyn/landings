@@ -1,6 +1,6 @@
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="landings/pyrlyn/public/pyrlyn/pyrlyn-mark-on-dark.svg"><img src="landings/pyrlyn/public/pyrlyn/pyrlyn-mark-on-light.svg" width="32" height="32" alt="" align="absmiddle"></picture> landings</h1>
 
-Static [Astro](https://astro.build) sites for [pyrlyn.dev](https://pyrlyn.dev), [mailune.app](https://mailune.app) and the Vylnar preview.
+Static [Astro](https://astro.build) sites for [pyrlyn.dev](https://pyrlyn.dev) and [mailune.app](https://mailune.app).
 
 Each landing is its own Astro project under `landings/`, with its own Astro config, `package.json`, lockfile,
 `tsconfig`, `mise.toml` and Dockerfiles. They are equal peers: they do not import each other's code, share no
