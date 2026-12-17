@@ -75,12 +75,13 @@ export function softwareApplication(t: Project, description: string, installMd: 
   return node;
 }
 
-export const sourceCode = (t: Project): JsonLd => ({
+/** `programmingLanguage` only when the project's front matter names one: never a guess. */
+export const sourceCode = (t: Pick<Project, "id" | "title" | "repo" | "language">): JsonLd => ({
   "@type": "SoftwareSourceCode",
   "@id": `${abs(`/${t.id}/`)}#source`,
   name: `${t.title} source code`,
   codeRepository: t.repo,
-  programmingLanguage: "Rust",
+  ...(t.language ? { programmingLanguage: t.language } : {}),
   targetProduct: { "@id": appId(t.id) },
 });
 
