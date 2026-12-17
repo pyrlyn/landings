@@ -39,3 +39,10 @@ test("invalid ids and API URLs are dropped", () => {
 test("PERF_DEFER_ANALYTICS=0 loads analytics at once", () => {
   assert.equal(cfg({ PERF_DEFER_ANALYTICS: "0" }).deferAnalytics, false);
 });
+
+test("base ignores surrounding whitespace like every other variable (#24)", () => {
+  assert.equal(normalizeBase(" /cv/\n"), "/cv/");
+  assert.equal(normalizeBase("  "), "/");
+  assert.equal(cfg({ SITE_BASE: "\t/cv/\n" }).base, "/cv/");
+  assert.equal(urlFor(cfg({ SITE_BASE: " /cv/\n" }), "/rtok/"), "/cv/rtok/");
+});
