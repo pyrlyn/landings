@@ -17,6 +17,7 @@ import { demoFromUsage, SHOWCASE } from "../../lib/data";
 import { docsHref, getProductDocs, productsWithDocs } from "../../lib/docs";
 import { HERO_ALT, HERO_CHIPS, ICON_SETS } from "../../lib/product-copy";
 import { codeBlock, parseFeatures, parseLinks, parseUsage, renderMd, splitSections } from "../../lib/sections";
+import { textOf } from "../../lib/html";
 import { breadcrumbs, productDescription, productTitle, softwareApplication, sourceCode } from "../../lib/seo";
 import { BRAND, CAVEATS, FREE_HIGHLIGHTS, licenseFor, PRO_PRICE_NOTE, themeFor } from "../../lib/site";
 
@@ -55,7 +56,7 @@ const jsonLd = [
   breadcrumbs([[BRAND, abs("/")], [entry.title, abs(`/${slug}/`)]]),
 ];
 const category = categoryFor(entry);
-const stripTags = (h: string) => h.replace(/<[^>]+>/g, "") || "Example";
+const stripTags = (h: string) => textOf(h) || "Example";
 // With API_URL the plans widget swaps the tiers for the backend's plans; without JS, without the API
 // or when it fails, the placeholders stay.
 const livePlans = withPro && CFG.apiUrl !== "";
