@@ -41,6 +41,9 @@ See [`landings/pyrlyn/README.md`](landings/pyrlyn/README.md) and
 [`landings/mailune/README.md`](landings/mailune/README.md) for the full documentation (checks, environment, deploy,
 how to run the Docker images, limitations).
 
+Notes about the repository as a whole (overview, architecture, the content pipeline, build and usage) are kept as an
+Obsidian vault that starts at [`docs/Home.md`](docs/Home.md).
+
 ## CI config
 
 The workflows in `.github/workflows/` (`test.yml`, `docker-build.yml`, `lighthouse-nightly.yaml`) are generated from the
