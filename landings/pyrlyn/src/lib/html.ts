@@ -34,3 +34,20 @@ export const esc = (s: string) =>
 
 /** A JS string literal that is safe inside an inline <script>. */
 export const jsString = (s: string) => JSON.stringify(s).replace(/</g, "\\u003c");
+
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+
+/**
+ * Plain text of rendered inline HTML: tags dropped, character references decoded once, so the text
+ * can be escaped again for an attribute without turning `&#39;` into `&amp;#39;`.
+ */
+export function textOf(markup: string): string {
+  return markup
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (m, ref: string) => {
+      if (ref[0] !== "#") return NAMED_ENTITIES[ref] ?? m;
+      const hex = ref[1] === "x" || ref[1] === "X";
+      const code = parseInt(ref.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    });
+}

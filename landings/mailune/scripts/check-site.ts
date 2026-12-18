@@ -28,9 +28,19 @@ const read = (f: string) => readFileSync(join(root, f), "utf8");
 const isNoindex = (h: string) => /<meta[^>]+name="robots"[^>]+content="noindex"/.test(h);
 const pathOf = (f: string) => "/" + f.replace(/(^|\/)index\.html$/, "$1");
 
+// SITE_BASE prefixes every internal URL of the build; the output itself has no such folder.
+const rawBase = (process.env.SITE_BASE ?? "/").trim().replace(/^\/+|\/+$/g, "");
+const basePrefix = rawBase ? `/${rawBase}` : "";
+
 /** Does an internal URL path resolve to a file in the output (as nginx would serve it)? */
 function resolves(urlPath: string): boolean {
-  const clean = decodeURIComponent(urlPath.split(/[?#]/)[0]).replace(/^\/+/, "");
+  let path = urlPath;
+  if (basePrefix) {
+    const bare = path.split(/[?#]/)[0];
+    if (bare !== basePrefix && !bare.startsWith(`${basePrefix}/`)) return false;
+    path = path.slice(basePrefix.length) || "/";
+  }
+  const clean = decodeURIComponent(path.split(/[?#]/)[0]).replace(/^\/+/, "");
   if (clean === "") return true;
   const candidates = clean.endsWith("/") ? [`${clean}index.html`] : [clean, `${clean}/index.html`, `${clean}.html`];
   return candidates.some((c) => existsSync(join(root, c)) && statSync(join(root, c)).isFile());
