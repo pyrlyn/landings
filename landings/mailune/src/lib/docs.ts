@@ -6,6 +6,7 @@ import { Marked, type Tokens } from "marked";
 import nav from "../data/docs-nav.json";
 import { url as u } from "./config.ts";
 import { safeHref, safeHtml } from "./html.ts";
+import { insideDocs, repoPathOf } from "./doc-links.ts";
 import { harvestFromMarkdown, normalizeMdInline, normalizeToken } from "./names.ts";
 
 const esc = (s: string) =>
@@ -85,16 +86,6 @@ export function makeSlugger() {
     return n ? `${base}-${n}` : base;
   };
 }
-
-const posixJoin = (dir: string, rel: string) => {
-  const out: string[] = dir ? dir.split("/") : [];
-  for (const part of rel.split("/")) {
-    if (part === "" || part === ".") continue;
-    if (part === "..") out.pop();
-    else out.push(part);
-  }
-  return out.join("/");
-};
 
 const SHELL = new Set(["bash", "sh", "shell", "zsh", "console", "powershell", "ps1", "pwsh"]);
 
@@ -226,13 +217,14 @@ function renderDoc(
     const href = safeHref(raw);
     if (/^(https?:|mailto:|#)/.test(href)) return href;
     const [pathPart, hash = ""] = href.split("#");
-    const target = posixJoin(dir, safeDecode(pathPart));
+    const repoPath = repoPathOf(dir, safeDecode(pathPart));
     const anchor = hash ? `#${hash}` : "";
-    const docTarget = target.replace(/\/$/, "");
-    if (fileToSlug.has(docTarget)) return u(`/${product}/docs/${fileToSlug.get(docTarget)}/`) + anchor;
+    // Links that climb out of docs/ (`../README.md`) point at the repository root, not docs/.
+    const inDocs = insideDocs(repoPath);
+    const docTarget = inDocs?.replace(/\/$/, "");
+    if (docTarget !== undefined && fileToSlug.has(docTarget)) return u(`/${product}/docs/${fileToSlug.get(docTarget)}/`) + anchor;
     // Anything else (source files, excluded docs, folders) lives in the repository.
-    const repoPath = target.startsWith("..") ? target : posixJoin("docs", target);
-    const clean = posixJoin("", repoPath);
+    const clean = repoPath;
     const kind = pathPart.endsWith("/") || !/\.[a-z0-9]+$/i.test(pathPart) ? "tree" : "blob";
     return `https://github.com/${repo}/${kind}/${ref}/${clean}${anchor}`;
   };
@@ -260,7 +252,7 @@ function renderDoc(
       },
       image({ href, text }: Tokens.Image) {
         if (safeHref(href) !== href) return esc(text);
-        const src = /^https?:/.test(href) ? href : `https://raw.githubusercontent.com/${repo}/${ref}/${posixJoin("docs/" + dir, href)}`;
+        const src = /^https?:/.test(href) ? href : `https://raw.githubusercontent.com/${repo}/${ref}/${repoPathOf(dir, href)}`;
         return `<img src="${esc(src)}" alt="${esc(text)}" loading="lazy" decoding="async">`;
       },
       table(token: Tokens.Table) {

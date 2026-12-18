@@ -10,15 +10,20 @@
  *   404.html at the missing URL itself), and it fires at most once per page.
  * Test hook: ?__throw=1 throws from this bundle once on load.
  */
+import { basePathOf } from "./base-path.ts";
+
 const ERROR_PAGES = /^\/(404|500|50x)(\.html)?\/?$/;
 const NOISE = /ResizeObserver loop/i;
 const THROW_HOOK = /[?&]__throw=1(&|$)/;
 
 export function initErrorRoute(): void {
-  if (ERROR_PAGES.test(location.pathname) || document.querySelector(".err__code")) return;
-  const own = location.origin + "/_assets/";
+  // Under a SITE_BASE prefix the paths carry that prefix (/landing/_assets/, /landing/500.html).
+  const base = basePathOf(import.meta.url);
+  const here = location.pathname.startsWith(base) ? "/" + location.pathname.slice(base.length) : location.pathname;
+  if (ERROR_PAGES.test(here) || document.querySelector(".err__code")) return;
+  const own = location.origin + base + "_assets/";
   let gone = false;
-  const go = () => { if (gone) return; gone = true; location.replace("/500.html"); };
+  const go = () => { if (gone) return; gone = true; location.replace(base + "500.html"); };
   const noise = (m: unknown) => NOISE.test(String(m || ""));
   window.addEventListener("error", (e) => {
     if (e.target && e.target !== window) return;
