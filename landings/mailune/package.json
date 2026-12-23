@@ -12,7 +12,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview --port 4321",
-    "typecheck": "astro check",
+    "typecheck": "astro sync && tsc --noEmit --runExternalCode",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
     "check": "node --experimental-strip-types scripts/check-site.ts"
   },
@@ -21,7 +21,7 @@
     "marked": "18.4.0"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.12",
+    "@astrojs/ts-content-mapper": "0.2.1",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.0"
   }

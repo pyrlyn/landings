@@ -26,7 +26,7 @@ depends = ["build"]
 run = "pnpm run preview"
 
 [tasks.typecheck]
-description = "Type-check .astro and .ts files (astro check)"
+description = "Type-check .astro and .ts files (tsc with @astrojs/ts-content-mapper)"
 depends = ["install"]
 run = "pnpm run typecheck"
 
