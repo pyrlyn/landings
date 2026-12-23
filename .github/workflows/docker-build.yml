@@ -34,7 +34,7 @@ jobs:
           push: false
           cache-from: type=gha,scope=landing-paas-${{ matrix.landing }}
           cache-to: type=gha,mode=max,scope=landing-paas-${{ matrix.landing }}
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: "2026.11.14"
           working_directory: landings/${{ matrix.landing }}
