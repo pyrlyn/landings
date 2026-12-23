@@ -11,6 +11,7 @@ package ci
 
 actions: [string]: #Pin
 actions: {
+	sonar:          {repo: "SonarSource/sonarqube-scan-action", sha: "df8fcbf68e4d0aa897a60b23717c13dec6bfe079", tag: "v9.0.0"}
 	checkout:       {repo: "actions/checkout", sha: "3d3c42e5aac5ba805825da76410c181273ba90b1", tag: "v7.0.1"}
 	mise:           {repo: "jdx/mise-action", sha: "409a78585f16b1cb5a75497118d8054c35839b01", tag: "v5.6.2"}
 	uploadArtifact: {repo: "actions/upload-artifact", sha: "cf430e030ddbb5b0abf93d22962f4752f3646cd9", tag: "v7.0.2"}
