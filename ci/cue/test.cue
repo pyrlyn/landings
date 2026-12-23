@@ -28,6 +28,20 @@ workflows: test: githubactions.#Workflow & {
 				configStep,
 			]
 		}
+		// Analyze once after the existing per-site matrix passes; secrets never reach fork jobs.
+		sonar: {
+			if:                "${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]') }}"
+			needs:             ["config", "test"]
+			"runs-on":         "ubuntu-latest"
+			"timeout-minutes": 15
+			steps: [
+				{uses: actions.checkout.ref, with: {"persist-credentials": false, "fetch-depth": 0}},
+				{uses: actions.mise.ref, with: {version: "2026.11.14", "working_directory": "landings/pyrlyn"}},
+				{name: "Install locked dependencies for both sites", run: "pnpm --dir landings/pyrlyn install --frozen-lockfile && pnpm --dir landings/mailune install --frozen-lockfile"},
+				{name: "Generate TypeScript LCOV from real unit tests", run: "node --test --experimental-strip-types --experimental-test-coverage --test-coverage-include='landings/*/src/**/*.ts' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=sonar-lcov.info landings/pyrlyn/tests/*.test.ts landings/mailune/tests/*.test.ts"},
+				{uses: actions.sonar.ref, env: SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"},
+			]
+		}
 		// One job per landing under landings/ (each is its own Astro project).
 		test: {
 			strategy: {
