@@ -13,6 +13,7 @@ _landingNames: [for name, _ in landings {name}]
 
 timeouts: {
 	config:     10
+	typecheck:  10
 	test:       15
 	docker:     30
 	lighthouse: 25

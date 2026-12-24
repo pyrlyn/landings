@@ -73,9 +73,15 @@ there.
 
 | Workflow | Trigger | Jobs |
 | --- | --- | --- |
-| `test.yml` | Push to `main`, pull requests | `config / cue`: `mise run ci:check`. `test (<landing>)`, one per landing: `mise run ci`, then `pnpm run build && pnpm run check` again with `API_URL=https://api.e2e.test`. |
-| `docker-build.yml` | Push to `main`, pull requests | `docker (<landing>)`, one per landing: build the image from `Dockerfile`, run `mise run build`, build the image from `docker/static/Dockerfile`. Images are not pushed. |
+| `test.yml` | Push to `main`; a pull request, once | `config / cue`: `mise run ci:check`. `typecheck (<landing>)`, one per landing: `mise run typecheck`. `test (<landing>)`, one per landing: `mise run ci`, then `pnpm run build && pnpm run check` again with `API_URL=https://api.e2e.test`. |
+| `docker-build.yml` | `test.yml`, after the tests | `docker (<landing>)`, one per landing: build the image from `Dockerfile`, run `mise run build`, build the image from `docker/static/Dockerfile`. Images are not pushed. |
 | `lighthouse-nightly.yaml` | 03:00 UTC daily, manual run | `config / cue`, then Lighthouse CI (`@lhci/cli@0.15.1`) on the Pyrlyn landing with `lighthouserc.mobile.json` and `lighthouserc.desktop.json`; reports are uploaded as an artifact. |
+| `ci-command.yml` | A `/ci` comment on a pull request | Starts `test.yml` for the last commit of the pull request |
+
+`test.yml` runs in this order, and a failed job stops the rest: `config` and `typecheck`, then `test`,
+then the Docker images. A pull request starts it once, when it is opened, reopened or marked ready for
+review; drafts and later pushes start nothing. Comment `/ci` or `run ci` on the pull request to run it
+for the last commit; this needs write access.
 
 Every job that builds a site runs inside `landings/<landing>/`, and every Docker build uses that
 directory (or its `build/site`) as the context. Nothing in CI or in the images reads the

@@ -11,25 +11,18 @@ _cacheScopes: {
 
 workflows: "docker-build": githubactions.#Workflow & {
 	name: "docker-build"
-	// Build-check each landing's images on push to main and on pull requests. Images are not pushed.
+	// Build-check each landing's images. test.yml calls this after the tests. Images are not pushed.
 	// Each landing is its own Astro project and is built independently; the Astro build needs no secret.
-	on: {
-		push: branches: ["main"]
-		pull_request: null
-	}
+	on: workflow_call: {}
 	permissions: {
 		contents: "read"
 		actions:  "write"
-	}
-	concurrency: {
-		group:                "docker-build-${{ github.workflow }}-${{ github.ref }}"
-		"cancel-in-progress": true
 	}
 	jobs: docker: {
 		// One job per landing: the PaaS Dockerfile (builds the site inside the image) and the static
 		// Dockerfile (packs an already built build/site). Jobs do not share a workspace or artifacts.
 		strategy: {
-			"fail-fast": false
+			"fail-fast": true
 			matrix: landing: _landingNames
 		}
 		name:              "docker (${{ matrix.landing }})"

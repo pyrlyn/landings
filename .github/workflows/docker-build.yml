@@ -3,17 +3,11 @@
 
 name: docker-build
 "on":
-  push:
-    branches:
-      - main
-  pull_request: null
-concurrency:
-  group: docker-build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_call: {}
 jobs:
   docker:
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         landing:
           - pyrlyn
