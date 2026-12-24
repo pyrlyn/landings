@@ -27,3 +27,15 @@ commonSteps: {
 
 // The CI config check: the committed workflows must be what ci/cue generates. Used by the `config` job.
 configStep: {name: "Generated workflows match ci/cue", run: "mise run ci:check"}
+
+// The shared parts of pyrlyn/ci: the comment command, the result of a manual run, and the last step of a job that has
+// other jobs beside it, which cancels the run when the job fails.
+shared: {
+	_commit: "6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106"
+	command: "pyrlyn/ci/.github/workflows/ci-command.yml@\(_commit)"
+	report:  "pyrlyn/ci/.github/workflows/ci-report.yml@\(_commit)"
+	stopRun: {if: "failure()", uses: "pyrlyn/ci/.github/actions/stop-run@\(_commit)"}
+}
+
+// Every first job of a pull request run: a draft starts nothing.
+notDraft: "github.event_name != 'pull_request' || !github.event.pull_request.draft"

@@ -114,6 +114,7 @@ version `v0.18.0`) that imports the `cue.dev/x/githubactions` schema.
 | `actions.cue` | Third-party actions pinned to commit SHAs, shared steps, the config check step |
 | `test.cue` | The `test` workflow |
 | `docker_build.cue` | The `docker-build` workflow |
+| `ci_command.cue` | The `ci-command` workflow |
 | `lighthouse.cue` | The `lighthouse-nightly` workflow |
 
 ## CI scripts
