@@ -31,7 +31,7 @@ Tools come from `mise.toml` (Node 26.12.1, pnpm 12.15.0): run `mise install` onc
 mise run dev        # dev server with hot reload on http://localhost:4321
 mise run build      # pnpm install --frozen-lockfile, then build the static site into build/site
 mise run preview    # build, then serve build/site on http://localhost:4321
-mise run typecheck  # astro check (TypeScript in .astro and .ts files)
+mise run typecheck  # astro sync, then tsc (TypeScript in .astro and .ts files)
 mise run test       # unit tests (node --test, tests/*.test.ts)
 mise run check      # build, then check the output: metadata, internal links, sitemap, raw Markdown, shipped JS
 mise run ci         # everything CI runs, in order
@@ -169,7 +169,7 @@ docker/            nginx config and the static image
   (`src/main`, `src/test`), the Kotlin/JS bundles (`web/`, `web-intro/`, `web-plans/`, `kotlin-js-store/`), the Ktor
   preview and the Playwright for Java e2e suite (`e2e/`). The backend client package (`backend:landing-client`) and
   its `BACKEND_PACKAGES_TOKEN` are no longer used.
-- Dependencies: `astro` and `marked` at runtime; `@astrojs/check`, `typescript` and `@types/node` for type checking.
+- Dependencies: `astro` and `marked` at runtime; `@astrojs/ts-content-mapper`, `typescript` and `@types/node` for type checking.
 - Comparison: both builds were rendered and compared page by page (DOM structure, attributes, text, inline CSS hash and
   inline scripts), with and without `API_URL`. Every page is identical except: the module script tag now points to
   Vite's hashed bundle and no longer carries `data-intro`/`data-plans` (the chunks are imported directly);

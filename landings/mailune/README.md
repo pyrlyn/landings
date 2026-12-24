@@ -33,7 +33,7 @@ Tools come from `mise.toml` (Node 26.12.1, pnpm 12.15.0): run `mise install` onc
 mise run dev        # dev server with hot reload on http://localhost:4321
 mise run build      # pnpm install --frozen-lockfile, then build the static site into build/site
 mise run preview    # build, then serve build/site on http://localhost:4321
-mise run typecheck  # astro check
+mise run typecheck  # astro sync, then tsc --noEmit --runExternalCode
 mise run test       # unit tests (node --test)
 mise run check      # build, then check the output (metadata, links, sitemap, shipped JS)
 mise run ci         # everything CI runs, in order

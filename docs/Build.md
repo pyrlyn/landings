@@ -17,8 +17,9 @@ one covers only its own directory.
 | `landings/mailune/` | Node 26.12.1, pnpm 12.15.0 | Building the Mailune site |
 
 All three require mise `2026.11.14` or newer. Dependencies of a site are `astro` 7.4.13 and
-`marked` 18.4.0, with `@astrojs/check`, `typescript` and `@types/node` for type checking. No token
-or secret is needed to build either site.
+`marked` 18.4.0, with `@astrojs/ts-content-mapper`, `typescript` and `@types/node` for type
+checking. `astro check` does not support TypeScript 7; type checking runs `tsc` with the Astro
+content mapper instead. No token or secret is needed to build either site.
 
 ## Site tasks
 
@@ -29,7 +30,7 @@ mise install        # Node and pnpm from mise.toml
 mise run dev        # dev server with hot reload on http://localhost:4321
 mise run build      # pnpm install --frozen-lockfile, then build into build/site
 mise run preview    # build, then serve build/site on http://localhost:4321
-mise run typecheck  # astro check
+mise run typecheck  # astro sync, then tsc --noEmit --runExternalCode
 mise run test       # unit tests (node --test, tests/*.test.ts)
 mise run check      # build, then check the output
 mise run ci         # typecheck, test, build, check, in that order
